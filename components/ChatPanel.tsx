@@ -12,7 +12,7 @@ export type ChatMessage = {
 
 function clock(value: string) {
   const d = new Date(value);
-  return new Intl.DateTimeFormat('ar-EG', { hour: '2-digit', minute: '2-digit' }).format(d);
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' }).format(d);
 }
 
 export default function ChatPanel({

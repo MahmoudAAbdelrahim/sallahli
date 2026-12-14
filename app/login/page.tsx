@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import AuthForm from '@/components/AuthForm';
+import Footer from '@/components/Footer';
+import TopBar from '@/components/TopBar';
 import { getSessionUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
@@ -11,18 +13,24 @@ export default async function LoginPage() {
   if (user) redirect(user.role === 'workshop' ? '/dashboard/workshop' : '/dashboard');
 
   return (
-    <main className="shell" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '28px 16px' }}>
-      <div className="card card--pad-lg stack" style={{ gap: 14, width: '100%', maxWidth: 420 }}>
-        <Link href="/" className="brand">
-          <span className="brand-mark">ص</span>
-          <span>صلّحلي<small>أسيوط</small></span>
-        </Link>
-        <div className="stack" style={{ gap: 2 }}>
-          <h1 className="h3">دخول</h1>
-          <p className="small dim">بحسابك تتابع طلباتك أو تدير ورشتك.</p>
+    <>
+      <TopBar user={null} />
+      <main className="shell" style={{ padding: '30px 16px 40px' }}>
+        <div className="auth-wrap">
+          <div className="card card--pad-lg stack" style={{ gap: 14, width: '100%', maxWidth: 420 }}>
+            <Link href="/" className="brand">
+              <span className="brand-mark">ص</span>
+              <span>صلّحلي<small>أسيوط</small></span>
+            </Link>
+            <div className="stack" style={{ gap: 2 }}>
+              <h1 className="h3">دخول</h1>
+              <p className="small dim">بحسابك تتابع طلباتك أو تدير ورشتك.</p>
+            </div>
+            <AuthForm mode="login" />
+          </div>
         </div>
-        <AuthForm mode="login" />
-      </div>
-    </main>
+      </main>
+      <Footer />
+    </>
   );
 }

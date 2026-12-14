@@ -3,7 +3,7 @@ import Footer from '@/components/Footer';
 import TopBar from '@/components/TopBar';
 import { getSessionUser } from '@/lib/auth';
 import { PRICE_GUIDE } from '@/lib/domain';
-import { egp } from '@/lib/format';
+import { num } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'دليل الأسعار — صلّحلي' };
@@ -29,7 +29,7 @@ export default async function PricingPage() {
               {d.faults.map((f) => (
                 <div key={f.name} className="kv">
                   <span>{f.name}</span>
-                  <b className="num">{egp(f.min)} – {egp(f.max)}</b>
+                  <b className="num">{num(f.min)} – {num(f.max)} ج.م</b>
                 </div>
               ))}
             </div>

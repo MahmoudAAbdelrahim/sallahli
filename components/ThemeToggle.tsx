@@ -16,6 +16,7 @@ export default function ThemeToggle() {
     document.documentElement.dataset.theme = next;
     try {
       localStorage.setItem('slh-theme', next);
+      document.cookie = `slh-theme=${next}; path=/; max-age=31536000; samesite=lax`;
     } catch {}
     setTheme(next);
   }

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { cookies } from 'next/headers';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -23,14 +24,19 @@ const themeScript = `
   try {
     var stored = localStorage.getItem('slh-theme');
     var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    var t = dark ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+    document.cookie = 'slh-theme=' + t + '; path=/; max-age=31536000; samesite=lax';
   } catch (e) { document.documentElement.dataset.theme = 'light'; }
 })();
 `;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const store = await cookies();
+  const stored = store.get('slh-theme')?.value;
+  const theme = stored === 'dark' ? 'dark' : 'light';
   return (
-    <html lang="ar" dir="rtl" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" data-theme={theme} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {children}

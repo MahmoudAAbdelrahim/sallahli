@@ -96,7 +96,7 @@ export default function ImageAdmin({ rows, canUpload }: { rows: ImageRow[]; canU
       {groups.map((group) => (
         <div key={group} className="stack" style={{ gap: 10 }}>
           <h3 className="h3">{group}</h3>
-          <div className="grid g2">
+          <div className="grid g2 grid-stack-sm">
             {rows
               .filter((r) => r.group === group)
               .map((row) => {

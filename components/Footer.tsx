@@ -1,23 +1,73 @@
 import Link from 'next/link';
+import { FOOTER_LINKS, SHOP } from '@/lib/site-info';
+import { IconLogo } from './Icons';
 
 export default function Footer() {
   return (
-    <footer style={{ borderTop: '1px solid var(--line)', marginTop: 28, padding: '26px 0 40px' }}>
-      <div className="shell stack" style={{ gap: 14 }}>
-        <div className="row between wrap" style={{ gap: 14 }}>
-          <div className="stack" style={{ gap: 4 }}>
-            <b>صلّحلي · أسيوط</b>
-            <span className="small dim">صيانة أجهزة بضمان مكتوب، واستلام من البيت.</span>
+    <footer className="foot">
+      <div className="shell foot-in">
+        <div className="foot-grid">
+          <div className="foot-brand">
+            <div className="row" style={{ gap: 10 }}>
+              <span className="brand-mark"><IconLogo size={19} /></span>
+              <span className="foot-name">
+                {SHOP.name}
+                <small>{SHOP.city}</small>
+              </span>
+            </div>
+            <p className="foot-text">{SHOP.tagline}</p>
+            <div className="foot-chips">
+              <span className="foot-chip">ضمان مكتوب 3 شهور</span>
+              <span className="foot-chip">فحص قبل الشغل</span>
+              <span className="foot-chip">استلام من البيت</span>
+            </div>
           </div>
-          <div className="row wrap small" style={{ gap: 14 }}>
-            <Link href="/repair">اطلب صيانة</Link>
-            <Link href="/track">تتبع طلب</Link>
-            <Link href="/pricing">الأسعار</Link>
-            <Link href="/technicians">الفنيين</Link>
-            <Link href="/login">دخول</Link>
+
+          <nav className="foot-col" aria-label="روابط الموقع">
+            <h2 className="foot-title">روابط سريعة</h2>
+            <ul className="foot-list">
+              {FOOTER_LINKS.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href}>{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="foot-col">
+            <h2 className="foot-title">تواصل معانا</h2>
+            <ul className="foot-list">
+              <li>
+                <a href={SHOP.phoneHref} className="foot-strong num">{SHOP.phone}</a>
+                <span className="foot-note">اتصال أو واتساب في مواعيد العمل</span>
+              </li>
+              <li>
+                <a href={SHOP.whatsappHref} className="foot-link">كلّمنا على واتساب</a>
+              </li>
+              <li>
+                <span className="foot-strong">{SHOP.address}</span>
+                <span className="foot-note">{SHOP.areas}</span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="foot-col">
+            <h2 className="foot-title">مواعيد العمل</h2>
+            <ul className="foot-list">
+              {SHOP.hours.map((h) => (
+                <li key={h.days} className="foot-hours">
+                  <span>{h.days}</span>
+                  <b className="num">{h.time}</b>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-        <p className="tiny dim">© {new Date().getFullYear()} صلّحلي. كل الأسعار بالجنيه المصري وتشمل الضريبة.</p>
+
+        <div className="foot-legal">
+          <span>© {new Date().getFullYear()} {SHOP.name} · {SHOP.city}</span>
+          <span>{SHOP.legal}</span>
+        </div>
       </div>
     </footer>
   );
