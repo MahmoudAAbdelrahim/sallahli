@@ -20,6 +20,7 @@ export default async function ImagesPage() {
       url: l.image_url ?? '/img/listing-phone.jpg',
       alt: l.title,
       group: 'صور السوق',
+      label: `صورة إعلان: ${l.title}`,
     })),
   ];
 

@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-export type ImageRow = { slot: string; url: string; alt: string; group: string };
+export type ImageRow = { slot: string; url: string; alt: string; group: string; label?: string };
 
 const LABELS: Record<string, string> = {
   hero_main: 'صورة الهيرو الرئيسية',
@@ -109,7 +109,7 @@ export default function ImageAdmin({ rows, canUpload }: { rows: ImageRow[]; canU
                       <img src={value || row.url} alt={row.alt} />
                     </div>
                     <div className="stack" style={{ gap: 2 }}>
-                      <b className="small">{LABELS[row.slot] ?? row.slot}</b>
+                      <b className="small">{row.label ?? LABELS[row.slot] ?? row.slot}</b>
                       <span className="tiny dim mono">{row.slot}</span>
                     </div>
                     <input
