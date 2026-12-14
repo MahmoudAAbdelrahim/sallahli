@@ -5,6 +5,16 @@ import { IconArrow, IconMoon, IconStar, IconSun, LogoMark } from './art';
 
 export function Bar() {
     const { t, lang, setLang, theme, setTheme } = useSite();
+    const [open, setOpen] = React.useState(false);
+    const sections: { to: string; label: string; end?: boolean }[] = [
+        { to: '/', label: t(l('الرئيسية', 'Home')), end: true },
+        { to: '/repair', label: t(l('صيانة', 'Repair')) },
+        { to: '/market', label: t(l('السوق', 'Market')) },
+        { to: '/track', label: t(l('تتبع الطلب', 'Track')) },
+        { to: '/technicians', label: t(l('للفنيين', 'For technicians')) },
+        { to: '/pricing', label: t(l('الأسعار', 'Pricing')) },
+    ];
+    const navLabel = t(l('أقسام الموقع', 'Site sections'));
     return (
         <header className="gz-bar">
             <Link to="/" className="gz-brand" aria-label={t(l('صلّحلي — الرئيسية', 'Sallahli — home'))}>
@@ -14,14 +24,13 @@ export function Bar() {
                     <small>{t(l('أسيوط', 'Assiut'))}</small>
                 </span>
             </Link>
-            <nav className="gz-nav" aria-label={t(l('أقسام الموقع', 'Site sections'))}>
-                <NavLink to="/" end className="is-home">{t(l('الرئيسية', 'Home'))}</NavLink>
-                <NavLink to="/repair">{t(l('صيانة', 'Repair'))}</NavLink>
-                <NavLink to="/market">{t(l('السوق', 'Market'))}</NavLink>
-                <NavLink to="/track">{t(l('تتبع الطلب', 'Track'))}</NavLink>
-                <NavLink to="/technicians">{t(l('للفنيين', 'For technicians'))}</NavLink>
-                <NavLink to="/pricing">{t(l('الأسعار', 'Pricing'))}</NavLink>
+
+            <nav className="gz-nav" aria-label={navLabel}>
+                {sections.map((s) => (
+                    <NavLink key={s.to} to={s.to} end={s.end} className={s.end ? 'is-home' : undefined}>{s.label}</NavLink>
+                ))}
             </nav>
+
             <div className="gz-tools">
                 <button
                     type="button"
@@ -40,6 +49,23 @@ export function Bar() {
                     {theme === 'dark' ? <IconSun size={15} /> : <IconMoon size={15} />}
                     <span>{theme === 'dark' ? t(l('فاتح', 'Light')) : t(l('غامق', 'Dark'))}</span>
                 </button>
+                <button
+                    type="button"
+                    className="gz-menu-btn"
+                    aria-expanded={open}
+                    aria-label={navLabel}
+                    onClick={() => setOpen((v) => !v)}
+                >
+                    <span className="gz-menu-bars" aria-hidden="true"><i /><i /><i /></span>
+                </button>
+            </div>
+
+            <div className={'gz-sheet' + (open ? ' is-open' : '')}>
+                <nav className="gz-sheet-nav" aria-label={navLabel}>
+                    {sections.map((s) => (
+                        <NavLink key={s.to} to={s.to} end={s.end} onClick={() => setOpen(false)}>{s.label}</NavLink>
+                    ))}
+                </nav>
             </div>
         </header>
     );

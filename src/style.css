@@ -1,26 +1,27 @@
-/* Sallahli — page-level styles. Cream / navy / plum, sharp edges, hairline rules. */
+/* Sallahli — page-level styles. Emerald / graphite / brass, sharp edges, hairline rules. */
 
 .gz {
-    --bg: #f7f2e7;
-    --bg-2: #efe6d3;
-    --bg-3: #e8dcc4;
-    --ink: #14213d;
-    --ink-2: rgba(20, 33, 61, 0.7);
-    --ink-3: rgba(20, 33, 61, 0.46);
-    --line: rgba(20, 33, 61, 0.18);
-    --line-soft: rgba(20, 33, 61, 0.1);
-    --plum: #7a2e4e;
-    --plum-2: #a4587a;
-    --plum-wash: rgba(122, 46, 78, 0.08);
-    --band-bg: #14213d;
-    --band-ink: #f7f2e7;
-    --band-ink-2: rgba(247, 242, 231, 0.72);
-    --band-line: rgba(247, 242, 231, 0.22);
-    --band-plum: #e0a3bd;
-    --btn-bg: #14213d;
-    --btn-ink: #f7f2e7;
-    --ok: #2f6b52;
-    --shadow: 0 1px 0 rgba(20, 33, 61, 0.06);
+    --bg: #f6f8f7;
+    --bg-2: #edf1ef;
+    --bg-3: #dfe6e2;
+    --ink: #0a1a15;
+    --ink-2: rgba(10, 26, 21, 0.70);
+    --ink-3: rgba(10, 26, 21, 0.46);
+    --line: rgba(10, 26, 21, 0.14);
+    --line-soft: rgba(10, 26, 21, 0.07);
+    --plum: #08785a;
+    --plum-2: #0f9d75;
+    --plum-wash: rgba(8, 120, 90, 0.09);
+    --band-bg: #06231c;
+    --band-ink: #eef8f3;
+    --band-ink-2: rgba(238, 248, 243, 0.70);
+    --band-line: rgba(238, 248, 243, 0.18);
+    --band-plum: #54d6a6;
+    --btn-bg: #08785a;
+    --btn-ink: #ffffff;
+    --ok: #0b8a63;
+    --brass: #9a6b12;
+    --shadow: 0 1px 0 rgba(10, 26, 21, 0.05);
 
     background: var(--bg);
     color: var(--ink);
@@ -37,25 +38,26 @@
 }
 
 .gz[data-theme="dark"] {
-    --bg: #0b1424;
-    --bg-2: #111e33;
-    --bg-3: #17263f;
-    --ink: #f3ecdc;
-    --ink-2: rgba(243, 236, 220, 0.68);
-    --ink-3: rgba(243, 236, 220, 0.44);
-    --line: rgba(243, 236, 220, 0.18);
-    --line-soft: rgba(243, 236, 220, 0.1);
-    --plum: #d194b0;
-    --plum-2: #e3b3c8;
-    --plum-wash: rgba(209, 148, 176, 0.1);
-    --band-bg: #16253f;
-    --band-ink: #f3ecdc;
-    --band-ink-2: rgba(243, 236, 220, 0.7);
-    --band-line: rgba(243, 236, 220, 0.18);
-    --band-plum: #e3b3c8;
-    --btn-bg: #f3ecdc;
-    --btn-ink: #0b1424;
-    --ok: #7dc3a4;
+    --bg: #05100c;
+    --bg-2: #081713;
+    --bg-3: #0d201a;
+    --ink: #eaf6f1;
+    --ink-2: rgba(234, 246, 241, 0.70);
+    --ink-3: rgba(234, 246, 241, 0.44);
+    --line: rgba(234, 246, 241, 0.16);
+    --line-soft: rgba(234, 246, 241, 0.08);
+    --plum: #3fd6a2;
+    --plum-2: #77e8bd;
+    --plum-wash: rgba(63, 214, 162, 0.12);
+    --band-bg: #082019;
+    --band-ink: #eaf6f1;
+    --band-ink-2: rgba(234, 246, 241, 0.68);
+    --band-line: rgba(234, 246, 241, 0.16);
+    --band-plum: #77e8bd;
+    --btn-bg: #3fd6a2;
+    --btn-ink: #05100c;
+    --ok: #5fe0b0;
+    --brass: #e0b055;
     --shadow: none;
 }
 
@@ -345,7 +347,7 @@
     font-family: "GZ Display", serif;
     font-weight: 700;
     font-size: 13px;
-    color: var(--plum);
+    color: var(--brass);
     letter-spacing: 0.1em;
 }
 
@@ -597,4 +599,115 @@
 
 @media (min-width: 900px) {
     .gz-band-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ---------- navbar v2 ---------- */
+
+.gz-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.gz-brand { margin-inline-end: auto; font-size: 21px; }
+.gz-brand-mark { width: 28px; height: 28px; }
+
+.gz-nav { display: none; }
+
+.gz-tools {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg);
+}
+
+.gz-tools .gz-toggle {
+    height: 30px;
+    padding-inline: 9px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 11.5px;
+}
+.gz-tools .gz-toggle:hover { background: var(--plum-wash); color: var(--ink); }
+.gz-tools .gz-toggle[aria-pressed="true"] { background: var(--btn-bg); color: var(--btn-ink); }
+.gz-tools .gz-toggle svg { width: 15px; height: 15px; }
+
+.gz-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+}
+.gz-menu-btn:hover { background: var(--plum-wash); }
+.gz-menu-btn[aria-expanded="true"] { background: var(--btn-bg); color: var(--btn-ink); }
+
+.gz-menu-bars { display: inline-flex; flex-direction: column; justify-content: center; gap: 4px; width: 16px; }
+.gz-menu-bars i { display: block; height: 1.8px; background: currentColor; border-radius: 2px; }
+.gz-menu-bars i:nth-child(2) { width: 68%; transition: width 0.15s ease; }
+.gz-menu-btn[aria-expanded="true"] .gz-menu-bars i:nth-child(2) { width: 100%; }
+
+.gz-sheet { display: none; }
+.gz-sheet.is-open {
+    display: block;
+    position: absolute;
+    top: calc(100% + 8px);
+    inset-inline: 0;
+    z-index: 60;
+    padding: 6px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 20px 48px rgba(6, 20, 16, 0.22);
+}
+
+.gz-sheet-nav { display: flex; flex-direction: column; }
+.gz-sheet-nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+}
+.gz-sheet-nav a + a { border-top: 1px solid var(--line-soft); }
+.gz-sheet-nav a[aria-current="page"] { color: var(--plum); font-weight: 700; background: var(--plum-wash); }
+
+@media (min-width: 860px) {
+    .gz-bar { gap: 28px; padding-block: 16px; }
+    .gz-brand { margin-inline-end: 0; font-size: 23px; }
+    .gz-brand-mark { width: 30px; height: 30px; }
+    .gz-nav {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        order: 0;
+        width: auto;
+        margin-inline-end: auto;
+        padding: 0;
+        border: 0;
+    }
+    .gz-nav a { font-size: 14px; font-weight: 500; color: var(--ink-2); padding-block: 6px; }
+    .gz-nav a.is-home { display: inline-flex; }
+    .gz-nav a:hover { color: var(--ink); }
+    .gz-nav a[aria-current="page"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--plum); }
+    .gz-menu-btn { display: none; }
+    .gz-sheet { display: none !important; }
 }
