@@ -32,12 +32,35 @@ const LIBRARY = [
   '/img/tech-2.jpg',
 ];
 
-export default function ImageAdmin({ rows }: { rows: ImageRow[] }) {
+export default function ImageAdmin({ rows, canUpload }: { rows: ImageRow[]; canUpload: boolean }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [saved, setSaved] = useState('');
+  const [uploading, setUploading] = useState('');
+
+  async function uploadTo(slot: string, alt: string, file: File) {
+    setUploading(slot);
+    setError('');
+    setSaved('');
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      const up = await fetch('/api/uploads', { method: 'POST', body: form });
+      const upData = await up.json();
+      if (!up.ok) {
+        setError(upData.error ?? 'الرفع فشل');
+        return;
+      }
+      setDraft((d) => ({ ...d, [slot]: upData.url }));
+      await save(slot, upData.url, alt);
+    } catch {
+      setError('الشبكة قطعت. جرّب تاني.');
+    } finally {
+      setUploading('');
+    }
+  }
 
   const groups = Array.from(new Set(rows.map((r) => r.group)));
 
@@ -120,8 +143,23 @@ export default function ImageAdmin({ rows }: { rows: ImageRow[] }) {
                         </button>
                       ))}
                     </div>
+                    {canUpload && (
+                      <label className="btn btn--sm btn--ghost" style={{ cursor: 'pointer', justifyContent: 'center' }} aria-label={`ارفع صورة ${row.slot}`}>
+                        {uploading === row.slot ? 'بنرفع…' : 'ارفع من جهازك'}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          hidden
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) uploadTo(row.slot, row.alt, f);
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                    )}
                     <div className="row between">
-                      <span className="tiny dim">{isLocal ? 'صورة من مكتبة الموقع' : 'رابط خارجي'}</span>
+                      <span className="tiny dim">{isLocal ? 'صورة من مكتبة الموقع' : row.url.startsWith('/api/media/') ? 'صورة مرفوعة' : 'رابط خارجي'}</span>
                       <button
                         className="btn btn--sm"
                         disabled={busy === row.slot || value === row.url}

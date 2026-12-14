@@ -1,6 +1,7 @@
 import ImageAdmin, { type ImageRow } from '@/components/ImageAdmin';
 import { requireUser } from '@/lib/auth';
 import { getImageRows } from '@/lib/images';
+import { storageEnabled } from '@/lib/storage';
 import { q } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +30,7 @@ export default async function ImagesPage() {
         <h1 className="h2">صور الموقع</h1>
         <p className="small dim">كل صورة في الموقع بتتغير من هنا، والتغيير بيظهر فورًا.</p>
       </div>
-      <ImageAdmin rows={all} />
+      <ImageAdmin rows={all} canUpload={storageEnabled} />
     </>
   );
 }

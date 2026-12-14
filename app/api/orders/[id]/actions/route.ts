@@ -110,7 +110,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const kind = oneOf(body.kind, ['before', 'after'] as const);
     const url = text(body.url, 3, 500);
     if (!kind || !url) return NextResponse.json({ error: 'بيانات الصورة ناقصة' }, { status: 400 });
-    if (!/^\/img\/[\w.\-]+$/.test(url) && !/^https:\/\/[\w.\-/]+$/.test(url)) {
+    if (
+      !/^\/img\/[\w.\-]+$/.test(url) &&
+      !/^\/api\/media\/site\/[\w.\-/]+\.(jpg|png|webp)$/.test(url) &&
+      !/^https:\/\/[\w.\-/]+$/.test(url)
+    ) {
       return NextResponse.json({ error: 'الرابط لازم يبدأ بـ /img/ أو https://' }, { status: 400 });
     }
     await q('insert into order_photos (order_id, kind, url) values ($1,$2,$3)', [order.id, kind, url]);

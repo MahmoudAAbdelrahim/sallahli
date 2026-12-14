@@ -22,7 +22,11 @@ export async function POST(req: NextRequest) {
 
   if (!SLOT_RE.test(slot)) return NextResponse.json({ error: 'خانة صورة غير معروفة' }, { status: 400 });
   if (!url) return NextResponse.json({ error: 'اكتب رابط الصورة' }, { status: 400 });
-  if (!/^\/img\/[\w.\-]+$/.test(url) && !/^https:\/\/[\w.\-/=%?&]+$/.test(url)) {
+  const allowed =
+    /^\/img\/[\w.\-]+$/.test(url) ||
+    /^\/api\/media\/site\/[\w.\-/]+\.(jpg|png|webp)$/.test(url) ||
+    /^https:\/\/[\w.\-/=%?&]+$/.test(url);
+  if (!allowed) {
     return NextResponse.json({ error: 'الرابط لازم يبدأ بـ /img/ أو https://' }, { status: 400 });
   }
 

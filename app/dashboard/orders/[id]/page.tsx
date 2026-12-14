@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ChatPanel, { type ChatMessage } from '@/components/ChatPanel';
 import OrderActions from '@/components/OrderActions';
+import OrderPhotos from '@/components/OrderPhotos';
 import StatusBadge from '@/components/StatusBadge';
 import { requireUser } from '@/lib/auth';
 import { q } from '@/lib/db';
@@ -121,22 +122,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             technicianId={order.technician_id}
           />
 
-          {photos.length > 0 && (
-            <div className="card stack" style={{ gap: 10 }}>
-              <span className="card-title">صور الجهاز</span>
-              <div className="grid g2">
-                {photos.map((p) => (
-                  <div key={p.url} className="stack" style={{ gap: 4 }}>
-                    <div className="photo photo--4x3">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.url} alt={p.kind === 'before' ? 'قبل الإصلاح' : 'بعد الإصلاح'} />
-                    </div>
-                    <span className="tiny dim">{p.kind === 'before' ? 'قبل' : 'بعد'}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <OrderPhotos orderId={order.id} photos={photos} canUpload={user.role === 'workshop'} />
         </div>
 
         <div className="stack" style={{ gap: 14 }}>
