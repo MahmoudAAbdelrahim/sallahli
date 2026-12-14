@@ -132,6 +132,21 @@ export const LISTINGS: Listing[] = [
     { id: 'L12', title: l('كيبورد لابتوب HP', 'HP laptop keyboard'), kind: 'part', group: 'parts', glyph: 'chip', condition: l('جديد', 'New'), price: 700, area: l('الأربعين', 'Al Arbaaeen'), seller: l('محمود فتحي', 'Mahmoud Fathy'), verified: false },
 ];
 
+export const LISTING_PHOTOS: Record<string, string> = {
+    L1: '/img/listing-phone.jpg',
+    L2: '/img/listing-samsung.jpg',
+    L3: '/img/listing-screen.jpg',
+    L4: '/img/listing-laptop.jpg',
+    L5: '/img/listing-battery.jpg',
+    L6: '/img/listing-charger.jpg',
+    L7: '/img/listing-phone-2.jpg',
+    L8: '/img/listing-laptop-screen.jpg',
+    L9: '/img/listing-tablet.jpg',
+    L10: '/img/listing-laptop-battery.jpg',
+    L11: '/img/listing-ssd.jpg',
+    L12: '/img/listing-keyboard.jpg',
+};
+
 export const MARKET_FILTERS: { key: string; name: L }[] = [
     { key: 'all', name: l('الكل', 'All') },
     { key: 'phones', name: l('موبايلات', 'Phones') },

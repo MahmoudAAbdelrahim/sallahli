@@ -99,7 +99,7 @@ export function Track() {
                                 <tr><td>{t(l('العطل', 'Fault'))}</td><td>{t(FAULT_NAMES[current.faultKey])}</td></tr>
                                 <tr><td>{t(l('الفني', 'Technician'))}</td><td>{t(current.technician)} · {current.rating} <IconBadge size={13} /></td></tr>
                                 <tr><td>{t(l('الحي', 'District'))}</td><td>{t(current.area)}</td></tr>
-                                <tr><td>{t(l('التقدير', 'Estimate'))}</td><td className="is-num"><bdi>{`${current.estimate[0].toLocaleString('en-US')} – ${current.estimate[1].toLocaleString('en-US')}`}</bdi> {t(l('جنيه', 'EGP'))}</td></tr>
+                                <tr><td>{t(l('التقدير', 'Estimate'))}</td><td className="is-num"><bdi dir="ltr">{`${current.estimate[0].toLocaleString('en-US')} – ${current.estimate[1].toLocaleString('en-US')}`}</bdi> {t(l('جنيه', 'EGP'))}</td></tr>
                             </tbody>
                         </table>
                         <div className="gz-divider" />
@@ -182,7 +182,10 @@ export function Track() {
                                     <div key={`${index}-${item.ask}`} className="gz-note">
                                         <p className="gz-label">{t(l('سؤالك', 'You'))}</p>
                                         <p className="gz-body">{item.ask}</p>
-                                        <p className="gz-label" style={{ marginTop: '8px' }}>{t(current.technician)}</p>
+                                        <p className="gz-label" style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                            <img className="gz-avatar" src="/img/tech-1.jpg" alt="" width={44} height={44} loading="lazy" />
+                                            {t(current.technician)}
+                                        </p>
                                         <p className="gz-body">{item.answer}</p>
                                     </div>
                                 ))}

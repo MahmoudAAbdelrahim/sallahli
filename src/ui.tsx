@@ -1,18 +1,18 @@
 import React from 'react';
 import { Link, NavLink } from '@instinct/files';
 import { l, useSite, type L } from './site';
-import { IconArrow, IconMoon, IconStar, IconSun, LogoMark } from './art';
+import { IconArrow, IconBadge, IconCart, IconGauge, IconHome, IconMoon, IconStar, IconSun, IconTruck, IconWrench, LogoMark } from './art';
 
 export function Bar() {
     const { t, lang, setLang, theme, setTheme } = useSite();
     const [open, setOpen] = React.useState(false);
-    const sections: { to: string; label: string; end?: boolean }[] = [
-        { to: '/', label: t(l('الرئيسية', 'Home')), end: true },
-        { to: '/repair', label: t(l('صيانة', 'Repair')) },
-        { to: '/market', label: t(l('السوق', 'Market')) },
-        { to: '/track', label: t(l('تتبع الطلب', 'Track')) },
-        { to: '/technicians', label: t(l('للفنيين', 'For technicians')) },
-        { to: '/pricing', label: t(l('الأسعار', 'Pricing')) },
+    const sections: { to: string; label: string; end?: boolean; icon: React.ComponentType<{ size?: number }> }[] = [
+        { to: '/', label: t(l('الرئيسية', 'Home')), end: true, icon: IconHome },
+        { to: '/repair', label: t(l('صيانة', 'Repair')), icon: IconWrench },
+        { to: '/market', label: t(l('السوق', 'Market')), icon: IconCart },
+        { to: '/track', label: t(l('تتبع الطلب', 'Track')), icon: IconTruck },
+        { to: '/technicians', label: t(l('للفنيين', 'For technicians')), icon: IconBadge },
+        { to: '/pricing', label: t(l('الأسعار', 'Pricing')), icon: IconGauge },
     ];
     const navLabel = t(l('أقسام الموقع', 'Site sections'));
     return (
@@ -60,11 +60,19 @@ export function Bar() {
                 </button>
             </div>
 
+            <div className={'gz-scrim' + (open ? ' is-open' : '')} onClick={() => setOpen(false)} aria-hidden="true" />
             <div className={'gz-sheet' + (open ? ' is-open' : '')}>
                 <nav className="gz-sheet-nav" aria-label={navLabel}>
-                    {sections.map((s) => (
-                        <NavLink key={s.to} to={s.to} end={s.end} onClick={() => setOpen(false)}>{s.label}</NavLink>
-                    ))}
+                    {sections.map((s) => {
+                        const Ico = s.icon;
+                        return (
+                            <NavLink key={s.to} to={s.to} end={s.end} className="gz-sheet-link" onClick={() => setOpen(false)}>
+                                <span className="gz-sheet-ico" aria-hidden="true"><Ico size={15} /></span>
+                                <span className="gz-sheet-txt">{s.label}</span>
+                                <IconArrow size={13} className="gz-sheet-arrow" />
+                            </NavLink>
+                        );
+                    })}
                 </nav>
             </div>
         </header>

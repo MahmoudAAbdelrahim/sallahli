@@ -1,8 +1,42 @@
 import React from 'react';
 import { l, useSite } from '../site';
-import { PLANS } from '../data';
+import { Link } from '@instinct/files';
+import { DEVICES, DEVICE_NAMES, FAULT_NAMES, PLANS } from '../data';
 import { BtnLink, Section } from '../ui';
 import { IconCheck } from '../art';
+
+const GUIDE_MAX = Math.max(...DEVICES.flatMap((device) => device.faults.map((fault) => fault.max)));
+
+export function PriceGuide() {
+    const { t } = useSite();
+    return (
+        <div className="gz-pg">
+            {DEVICES.map((device) => (
+                <div key={device.key} className="gz-pg-card">
+                    <div className="gz-pg-head">
+                        <p className="gz-h3">{t(DEVICE_NAMES[device.key])}</p>
+                        <span className="gz-chip">{device.faults.length} {t(l('أعطال', 'faults'))}</span>
+                    </div>
+                    {device.faults.map((fault) => (
+                        <div key={fault.key} className="gz-pg-row">
+                            <span className="gz-pg-name">
+                                {t(FAULT_NAMES[fault.key])}
+                                <small>
+                                    <span className="gz-pg-bar" style={{ display: 'block', maxWidth: '120px', marginTop: '6px' }}>
+                                        <span style={{ width: `${Math.round((fault.max / GUIDE_MAX) * 100)}%` }} />
+                                    </span>
+                                </small>
+                            </span>
+                            <span className="gz-pg-price">{fault.min.toLocaleString('en-US')}–{fault.max.toLocaleString('en-US')} <small>{t(l('ج', 'EGP'))}</small></span>
+                            <Link className="gz-pg-pill" to="/repair">{t(l('اطلب', 'Order'))}</Link>
+                        </div>
+                    ))}
+                </div>
+            ))}
+            <p className="gz-pg-note">{t(l('المدى مبني على أسعار قطع الغيار في أسيوط، والسعر النهائي بيتأكد بعد الفحص وقبل أي شغل. الأرقام تجريبية للعرض.', 'The range is built on parts prices in Assiut; the final price is confirmed after inspection and before any work. The numbers are demo figures.'))}</p>
+        </div>
+    );
+}
 
 export function PlanCards() {
     const { t } = useSite();
@@ -30,6 +64,10 @@ export function Pricing() {
     const { t } = useSite();
     return (
         <div className="gz-wrap">
+            <Section label={l('دليل الأسعار', 'Price guide')} title={l('أسعار الصيانة الشائعة، قبل ما تطلب.', 'Common repair prices, before you order.')} intro={l('مدى سعر تقديري لكل عطل في أسيوط، والسعر النهائي بيتأكد بعد الفحص. اختار العطل وروح لصفحة الطلب.', 'An estimated range for each fault in Assiut, with the final price confirmed after inspection. Pick a fault and go to the request page.')}>
+                <PriceGuide />
+            </Section>
+
             <Section label={l('الأسعار', 'Pricing')} title={l('العميل بيدفع على الإصلاح بس.', 'The customer only pays for the repair.')} intro={l('الطلب والتتبع والتقييم مجانيين. الفلوس بتيجي من الفنيين والمحلات اللي بتستفيد من الطلبات. الأرقام هنا مقترح للنسخة الأولى.', 'Requests, tracking and ratings are free. The money comes from the technicians and shops that gain the requests. The numbers here are a proposal for the first release.')}>
                 <PlanCards />
             </Section>

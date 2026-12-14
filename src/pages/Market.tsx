@@ -1,6 +1,6 @@
 import React from 'react';
 import { l, useSite } from '../site';
-import { LISTINGS, MARKET_FILTERS } from '../data';
+import { LISTINGS, LISTING_PHOTOS, MARKET_FILTERS } from '../data';
 import { Btn, BtnLink, Section } from '../ui';
 import { Glyph, IconBadge, IconCart, IconPin } from '../art';
 
@@ -10,7 +10,11 @@ export function ListingCard({ id }: { id: string }) {
     if (!listing) return null;
     return (
         <article className="gz-card gz-listing">
-            <div className="gz-listing-art"><Glyph kind={listing.glyph} size={44} /></div>
+            <div className="gz-listing-art">
+                {LISTING_PHOTOS[listing.id]
+                    ? <img src={LISTING_PHOTOS[listing.id]} alt={t(listing.title)} width={800} height={600} />
+                    : <Glyph kind={listing.glyph} size={44} />}
+            </div>
             <div className="gz-listing-head">
                 <h4>{t(listing.title)}</h4>
                 <span className="gz-price">{listing.price.toLocaleString('en-US')}<small>{t(l('ج', 'EGP'))}</small></span>

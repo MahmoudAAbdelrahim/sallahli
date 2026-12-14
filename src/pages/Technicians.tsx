@@ -123,6 +123,9 @@ export function Technicians() {
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                        <div className="gz-photo">
+                            <img src="/img/shop.jpg" alt={t(l('ورشة صيانة في أسيوط', 'A repair workshop in Assiut'))} loading="lazy" width={800} height={600} />
+                        </div>
                         <div className="gz-card is-panel">
                             <p className="gz-kicker"><IconShield size={15} /> {t(l('الاشتراك', 'The subscription'))}</p>
                             <p className="gz-plan-price">350<small>{t(l('جنيه / شهر', 'EGP / month'))}</small></p>

@@ -18,14 +18,38 @@ type SiteValue = {
 const SiteContext = React.createContext<SiteValue | null>(null);
 
 export function SiteProvider({ children }: { children: React.ReactNode }) {
-    const [lang, setLang] = React.useState<Lang>('ar');
-    const [theme, setTheme] = React.useState<Theme>('light');
+    const [lang, setLang] = React.useState<Lang>(() => {
+        try {
+            const stored = window.localStorage.getItem('sallahli.lang');
+            if (stored === 'ar' || stored === 'en') return stored;
+        } catch (error) { /* private mode */ }
+        return 'ar';
+    });
+    const [theme, setTheme] = React.useState<Theme>(() => {
+        try {
+            const stored = window.localStorage.getItem('sallahli.theme');
+            if (stored === 'light' || stored === 'dark') return stored;
+        } catch (error) { /* private mode */ }
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    });
+    const changeLang = React.useCallback((next: Lang) => {
+        setLang(next);
+        try { window.localStorage.setItem('sallahli.lang', next); } catch (error) { /* private mode */ }
+        document.documentElement.lang = next;
+        document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+    }, []);
+    const changeTheme = React.useCallback((next: Theme) => {
+        setTheme(next);
+        try { window.localStorage.setItem('sallahli.theme', next); } catch (error) { /* private mode */ }
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', next === 'dark' ? '#100c1e' : '#f3f1fb');
+    }, []);
     const value: SiteValue = {
         lang,
         theme,
         dir: lang === 'ar' ? 'rtl' : 'ltr',
-        setLang,
-        setTheme,
+        setLang: changeLang,
+        setTheme: changeTheme,
         t: (text: L) => text[lang],
     };
     return <SiteContext.Provider value={value}>{children}</SiteContext.Provider>;

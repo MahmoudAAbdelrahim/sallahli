@@ -123,6 +123,14 @@ export const IconGauge = (p: IconProps) => (
     </Icon>
 );
 
+export const IconHome = (p: IconProps) => (
+    <Icon {...p}>
+        <path d="M4 10.5 12 4l8 6.5" />
+        <path d="M6 9.6V19a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.6" />
+        <path d="M10 20v-4.5h4V20" />
+    </Icon>
+);
+
 /* device glyphs, drawn as line art for the market and the hero */
 
 export const GlyphPhone = (p: IconProps) => (
