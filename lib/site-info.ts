@@ -1,5 +1,6 @@
 // Shop identity used by the footer and any page that needs the shop's own details.
 // Every value here is safe to edit without touching layout or styles.
+// Working hours are not a platform value: every store sets its own hours.
 export const SHOP = {
   name: 'صلّحلي',
   city: 'أسيوط',
@@ -10,10 +11,6 @@ export const SHOP = {
   whatsappHref: 'https://wa.me/201000000002',
   address: 'أسيوط — الحي الأول',
   areas: 'بنستلم من الحي الأول، الأربعين، الوليدية، الزهراء، والمعلمين.',
-  hours: [
-    { days: 'السبت – الخميس', time: '10 ص – 9 م' },
-    { days: 'الجمعة', time: 'مقفول' },
-  ],
   legal: 'الأسعار بالجنيه المصري. الضمان 3 شهور على الإصلاح وقطع الغيار.',
   platform:
     'صلّحلي وسيط بين العميل والمتجر: الدفع بيتم للمنصة، والمنصة بتخصم نسبتها وبتسجل الباقي للمتجر في محفظته.',

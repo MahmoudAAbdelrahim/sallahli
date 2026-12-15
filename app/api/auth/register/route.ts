@@ -42,6 +42,8 @@ export async function POST(req: NextRequest) {
   const storeArea = role === 'workshop' ? text(body.store_area, 0, 40) : null;
   const rawStorePhone = role === 'workshop' ? String(body.store_phone ?? '').trim() : '';
   const storePhone = rawStorePhone ? cleanPhone(rawStorePhone) : null;
+  // Hours are free-form and belong to the store, not to the platform.
+  const storeHours = role === 'workshop' ? text(body.store_hours, 0, 400) : null;
 
   if (!name) return NextResponse.json({ error: 'اكتب اسم صحيح' }, { status: 400 });
   if (!phone) return NextResponse.json({ error: 'رقم موبايل مصري من 11 رقم يبدأ بـ 01' }, { status: 400 });
@@ -72,9 +74,9 @@ export async function POST(req: NextRequest) {
     try {
       const slug = await uniqueSlug(storeName);
       const store = await one<{ id: string }>(
-        `insert into stores (owner_id, name, slug, area, phone, demo, verified)
-         values ($1, $2, $3, $4, $5, false, false) returning id`,
-        [user.id, storeName, slug, storeArea, storePhone],
+        `insert into stores (owner_id, name, slug, area, phone, hours, demo, verified)
+         values ($1, $2, $3, $4, $5, $6, false, false) returning id`,
+        [user.id, storeName, slug, storeArea, storePhone, storeHours],
       );
       if (store) {
         await q('insert into wallets (store_id) values ($1) on conflict (store_id) do nothing', [store.id]);

@@ -3,6 +3,7 @@ import { requireUser } from '@/lib/auth';
 import { one, q } from '@/lib/db';
 import { egp } from '@/lib/format';
 import { categoryLabel } from '@/lib/market';
+import StoreHoursForm from '@/components/StoreHoursForm';
 import StoreListingForm from '@/components/StoreListingForm';
 
 export const dynamic = 'force-dynamic';
@@ -10,10 +11,15 @@ export const metadata = { title: 'متجري — صلّحلي' };
 
 export default async function StoreAdminPage() {
   const user = await requireUser('workshop');
-  const store = await one<{ id: string; name: string; slug: string; about: string | null; area: string | null; verified: boolean }>(
-    'select id, name, slug, about, area, verified from stores where owner_id = $1 limit 1',
-    [user.id],
-  );
+  const store = await one<{
+    id: string;
+    name: string;
+    slug: string;
+    about: string | null;
+    area: string | null;
+    verified: boolean;
+    hours: string | null;
+  }>('select id, name, slug, about, area, verified, hours from stores where owner_id = $1 limit 1', [user.id]);
 
   if (!store) {
     return (
@@ -44,6 +50,8 @@ export default async function StoreAdminPage() {
         </div>
         <Link className="btn btn--ghost btn--sm" href={`/stores/${store.slug}`}>شوف صفحة المتجر</Link>
       </div>
+
+      <StoreHoursForm hours={store.hours ?? ''} />
 
       <StoreListingForm />
 

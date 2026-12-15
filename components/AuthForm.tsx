@@ -37,6 +37,7 @@ export default function AuthForm({
         payload.store_name = String(form.get('store_name') ?? '');
         payload.store_area = String(form.get('store_area') ?? '');
         payload.store_phone = String(form.get('store_phone') ?? '');
+        payload.store_hours = String(form.get('store_hours') ?? '');
       }
     }
     if (next) payload.next = next;
@@ -104,6 +105,19 @@ export default function AuthForm({
           <p className="tiny dim">
             حساب صاحب المحل بيدير متجره هو بس: أجهزته ومبيعاته ومحفظته. مفيش أي صلاحيات إدارة للمنصة.
           </p>
+          <label className="field">
+            <span className="label">مواعيد العمل (اختياري)</span>
+            <textarea
+              className="input"
+              name="store_hours"
+              rows={3}
+              maxLength={400}
+              placeholder={'السبت – الخميس: 10 ص – 9 م\nالجمعة: مقفول'}
+            />
+            <span className="tiny dim">
+              اكتبها بالطريقة اللي تناسبك، سطر لكل يوم أو فترة. تقدر تعدّلها في أي وقت من لوحة متجرك.
+            </span>
+          </label>
         </>
       )}
 

@@ -54,6 +54,7 @@ const stores = [
     verified: false,
     owner: null,
     logo: '/img/store-mobilezone.svg',
+    hours: 'السبت – الخميس: 10 ص – 9 م\nالجمعة: مقفول',
   },
   {
     slug: 'tech-point',
@@ -64,6 +65,7 @@ const stores = [
     verified: false,
     owner: null,
     logo: '/img/store-techpoint.svg',
+    hours: 'كل يوم من 11 ص – 10 م ما عدا الجمعة',
   },
 ];
 
@@ -75,9 +77,9 @@ for (const s of stores) {
     continue;
   }
   const res = await client.query(
-    `insert into stores (owner_id, name, slug, about, area, phone, logo_url, verified, demo)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id`,
-    [s.owner, s.name, s.slug, s.about, s.area, s.phone, s.logo, s.verified, s.slug !== 'sallahli-store'],
+    `insert into stores (owner_id, name, slug, about, area, phone, logo_url, verified, demo, hours)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
+    [s.owner, s.name, s.slug, s.about, s.area, s.phone, s.logo, s.verified, s.slug !== 'sallahli-store', s.hours ?? null],
   );
   storeIds[s.slug] = res.rows[0].id;
   await client.query('insert into wallets (store_id, balance) values ($1, 0) on conflict (store_id) do nothing', [

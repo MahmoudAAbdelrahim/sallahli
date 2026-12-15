@@ -351,3 +351,6 @@ insert into platform_settings (key, value) values ('market_open','1'), ('store_s
   on conflict (key) do nothing;
 
 alter table users add column if not exists demo boolean not null default false;
+
+-- Working hours belong to each store, written by its owner. No platform-level hours.
+alter table stores add column if not exists hours text;

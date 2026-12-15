@@ -20,13 +20,22 @@ type StoreRow = {
   verified: boolean;
   demo: boolean;
   suspended: boolean;
+  hours: string | null;
 };
 
 export default async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
   const user = await getSessionUser();
-  const { slug } = await params;
+  const { slug: rawSlug } = await params;
+  // Store names are Arabic, so slugs carry Arabic letters. Decode defensively:
+  // some routers hand the segment over still percent-encoded.
+  let slug = rawSlug;
+  try {
+    slug = decodeURIComponent(rawSlug);
+  } catch {
+    slug = rawSlug;
+  }
   const store = await one<StoreRow>(
-    'select id, name, slug, about, area, logo_url, verified, demo, suspended from stores where slug = $1 limit 1',
+    'select id, name, slug, about, area, logo_url, verified, demo, suspended, hours from stores where slug = $1 limit 1',
     [slug],
   );
   if (!store) notFound();
@@ -73,6 +82,19 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
             </div>
           </div>
         </div>
+
+        {store.hours && store.hours.trim() !== '' && (
+          <div className="card stack" style={{ gap: 4, marginBottom: 14 }}>
+            <b className="small">مواعيد العمل</b>
+            {store.hours
+              .split('\n')
+              .map((line) => line.trim())
+              .filter(Boolean)
+              .map((line) => (
+                <span key={line} className="small dim">{line}</span>
+              ))}
+          </div>
+        )}
 
         {store.suspended && (
           <div className="note note--err small" style={{ marginBottom: 14 }}>
