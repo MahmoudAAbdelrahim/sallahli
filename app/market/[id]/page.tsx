@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Footer from '@/components/Footer';
+import ReportButton from '@/components/ReportButton';
+import StartChatButton from '@/components/StartChatButton';
+import { marketOpen } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
 import { getSessionUser } from '@/lib/auth';
 import { one, q } from '@/lib/db';
@@ -26,19 +29,27 @@ type ListingRow = {
   store_about: string | null;
   store_demo: boolean | null;
   store_verified: boolean | null;
+  seller_id: string | null;
+  seller_name: string | null;
+  status: string;
 };
 
 export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await getSessionUser();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!(await marketOpen())) notFound();
 
   const row = await one<ListingRow>(
     `select l.id, l.title, l.price, l.condition, l.area, l.image_url, l.description, l.category, l.specs, l.verified,
             s.id as store_id, s.name as store_name, s.slug as store_slug, s.about as store_about,
-            s.demo as store_demo, s.verified as store_verified
-       from listings l left join stores s on s.id = l.store_id
-      where l.id = $1 and l.status = 'active'
+            s.demo as store_demo, s.verified as store_verified,
+            coalesce(s.owner_id, l.seller_user_id) as seller_id,
+            su.name as seller_name, l.status
+       from listings l
+       left join stores s on s.id = l.store_id
+       left join users su on su.id = coalesce(s.owner_id, l.seller_user_id)
+      where l.id = $1 and l.status in ('active','sold')
       limit 1`,
     [id],
   );
@@ -52,6 +63,14 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
     : null;
 
   const specs = row.specs ?? {};
+  const sold = row.status !== 'active';
+  const chatBlocked = sold
+    ? 'الإعلان مش متاح للبيع دلوقتي'
+    : !row.seller_id
+      ? 'الإعلان ده مش مربوط ببائع بحساب'
+      : user && row.seller_id === user.id
+        ? 'ده إعلانك انت'
+        : undefined;
   const specRows = SPEC_FIELDS.filter((f) => specs[f.key]);
 
   return (
@@ -84,10 +103,23 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             <b className="num price-lg">{egp(row.price)}</b>
             {row.description && <p className="muted small">{row.description}</p>}
             <div className="row wrap" style={{ gap: 8 }}>
-              <Link className="btn" href={`/checkout/${row.id}`}>اشتري وادفع للمنصة</Link>
+              {sold ? (
+                <span className="badge badge--muted">اتباع</span>
+              ) : (
+                <Link className="btn" href={`/checkout/${row.id}`}>اشتري وادفع للمنصة</Link>
+              )}
+              <StartChatButton listingId={row.id} signedIn={!!user} disabledReason={chatBlocked} />
               <Link className="btn btn--ghost" href={`/compare?a=${row.id}`}>قارن بجهاز تاني</Link>
             </div>
+            {row.seller_name && (
+              <p className="small dim">
+                البائع: <b>{row.seller_name}</b> · الشات بينك وبينه على الجهاز ده، والدفع بيعدي على المنصة.
+              </p>
+            )}
             <div className="note note--info small">{PLATFORM_ROLE}</div>
+            <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
+              <ReportButton targetType="listing" targetId={row.id} />
+            </div>
             <div className="note small">{MONEY_DEMO_NOTE}</div>
 
             {row.store_id && (

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Footer from '@/components/Footer';
 import TopBar from '@/components/TopBar';
 import CheckoutForm from '@/components/CheckoutForm';
+import { marketOpen } from '@/lib/admin';
 import { getSessionUser } from '@/lib/auth';
 import { one } from '@/lib/db';
 import { egp } from '@/lib/format';
@@ -15,6 +16,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
   const user = await getSessionUser();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!(await marketOpen())) notFound();
 
   const row = await one<{ id: string; title: string; price: string; image_url: string | null; store_name: string | null; store_slug: string | null }>(
     `select l.id, l.title, l.price, l.image_url, s.name as store_name, s.slug as store_slug

@@ -116,7 +116,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
           <OrderActions
             orderId={order.id}
-            role={user.role}
+            role={user.role === 'workshop' ? 'workshop' : 'customer'}
             status={order.status}
             technicians={techs}
             technicianId={order.technician_id}
@@ -131,7 +131,13 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               <span className="card-title">الشات مع {user.role === 'customer' ? 'الفني' : 'العميل'}</span>
               <span className="tiny dim">بيتحدّث تلقائي</span>
             </div>
-            <ChatPanel orderId={order.id} meId={user.id} initial={messages} canWrite={!closed} />
+            <ChatPanel
+              endpoint={`/api/orders/${order.id}/messages`}
+              meId={user.id}
+              initial={messages}
+              canWrite={!closed}
+              emptyHint="لسه مفيش رسايل. اسأل عن أي حاجة في الطلب من هنا."
+            />
           </div>
 
           <div className="card stack" style={{ gap: 10 }}>

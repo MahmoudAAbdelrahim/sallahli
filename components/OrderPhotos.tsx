@@ -5,6 +5,10 @@ import { useState } from 'react';
 
 type Photo = { kind: string; url: string };
 
+/**
+ * Before / after photos of the same device, shown side by side so the repair
+ * can be compared at a glance.
+ */
 export default function OrderPhotos({
   orderId,
   photos,
@@ -17,6 +21,10 @@ export default function OrderPhotos({
   const router = useRouter();
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+
+  const before = photos.filter((p) => p.kind === 'before');
+  const after = photos.filter((p) => p.kind === 'after');
+  const rows = Math.max(before.length, after.length);
 
   async function upload(file: File, kind: 'before' | 'after') {
     setBusy(kind);
@@ -48,24 +56,53 @@ export default function OrderPhotos({
   return (
     <div className="card stack" style={{ gap: 10 }}>
       <div className="row between">
-        <span className="card-title">صور الجهاز</span>
-        <span className="tiny dim">قبل وبعد الإصلاح</span>
+        <span className="card-title">مقارنة قبل وبعد الإصلاح</span>
+        <span className="tiny dim">نفس الجهاز</span>
       </div>
 
-      {photos.length === 0 && <p className="small dim">مفيش صور على الطلب ده لسه.</p>}
+      {rows === 0 && <p className="small dim">مفيش صور على الطلب ده لسه.</p>}
 
-      {photos.length > 0 && (
-        <div className="grid g2">
-          {photos.map((p, i) => (
-            <div key={`${p.url}-${i}`} className="stack" style={{ gap: 4 }}>
-              <div className="photo photo--4x3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.url} alt={p.kind === 'before' ? 'قبل الإصلاح' : 'بعد الإصلاح'} />
+      {rows > 0 && (
+        <div className="stack" style={{ gap: 10 }}>
+          <div className="ba-grid">
+            <span className="ba-label">قبل الإصلاح</span>
+            <span className="ba-label">بعد الإصلاح</span>
+          </div>
+          {Array.from({ length: rows }).map((_, i) => {
+            const b = before[i];
+            const a = after[i];
+            return (
+              <div className="ba-grid" key={i}>
+                <div className="ba-cell">
+                  {b ? (
+                    <div className="photo photo--4x3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={b.url} alt="قبل الإصلاح" />
+                    </div>
+                  ) : (
+                    <div className="ba-empty">مفيش صورة قبل</div>
+                  )}
+                </div>
+                <div className="ba-cell">
+                  {a ? (
+                    <div className="photo photo--4x3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={a.url} alt="بعد الإصلاح" />
+                    </div>
+                  ) : (
+                    <div className="ba-empty">لسه مفيش صورة بعد</div>
+                  )}
+                </div>
               </div>
-              <span className="tiny dim">{p.kind === 'before' ? 'قبل' : 'بعد'}</span>
-            </div>
-          ))}
+            );
+          })}
         </div>
+      )}
+
+      {rows > 0 && (
+        <p className="tiny dim">
+          الصور هنا عيّنة للعرض على النسخة التجريبية. صور الجهاز الحقيقي بترفعها الورشة من نفس الشاشة.
+        </p>
       )}
 
       {canUpload && (

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Footer from '@/components/Footer';
 import TopBar from '@/components/TopBar';
+import ReportButton from '@/components/ReportButton';
 import { getSessionUser } from '@/lib/auth';
 import { one, q } from '@/lib/db';
 import { egp, day } from '@/lib/format';
@@ -18,13 +19,14 @@ type StoreRow = {
   logo_url: string | null;
   verified: boolean;
   demo: boolean;
+  suspended: boolean;
 };
 
 export default async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
   const user = await getSessionUser();
   const { slug } = await params;
   const store = await one<StoreRow>(
-    'select id, name, slug, about, area, logo_url, verified, demo from stores where slug = $1 limit 1',
+    'select id, name, slug, about, area, logo_url, verified, demo, suspended from stores where slug = $1 limit 1',
     [slug],
   );
   if (!store) notFound();
@@ -58,6 +60,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
             <div className="row wrap" style={{ gap: 6 }}>
               <h1 className="h3">{store.name}</h1>
               {store.verified && <span className="badge badge--ok">موثّق</span>}
+              {store.suspended && <span className="badge badge--danger">موقوف من إدارة المنصة</span>}
               {store.demo && <span className="badge badge--muted">بيانات تجريبية</span>}
             </div>
             <span className="small dim">{store.area ?? 'أسيوط'}</span>
@@ -65,8 +68,17 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
               {stats?.avg ? `★ ${stats.avg} من ${stats.n} تقييم` : 'لسه مفيش تقييمات'}
             </span>
             {store.about && <p className="small muted" style={{ marginTop: 4 }}>{store.about}</p>}
+            <div style={{ marginTop: 6 }}>
+              <ReportButton targetType="store" targetId={store.id} />
+            </div>
           </div>
         </div>
+
+        {store.suspended && (
+          <div className="note note--err small" style={{ marginBottom: 14 }}>
+            المتجر ده موقوف من إدارة المنصة، فإعلاناته مش ظاهرة في السوق.
+          </div>
+        )}
 
         <section className="sect" style={{ paddingTop: 0 }}>
           <div className="sect-head">

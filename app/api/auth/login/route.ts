@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createSession, homeFor, verifyPassword } from '@/lib/auth';
 import { one } from '@/lib/db';
 import { clearAttempts, rateLimit } from '@/lib/rate-limit';
-import { cleanPhone } from '@/lib/validate';
+import { cleanPhone, safeNext } from '@/lib/validate';
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
@@ -27,8 +27,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const user = await one<{ id: string; password_hash: string; role: 'customer' | 'workshop' }>(
-    'select id, password_hash, role from users where phone = $1 limit 1',
+  const user = await one<{ id: string; password_hash: string; role: 'customer' | 'workshop' | 'admin'; suspended: boolean }>(
+    'select id, password_hash, role, suspended from users where phone = $1 limit 1',
     [phone],
   );
 
@@ -38,7 +38,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'رقم الموبايل أو كلمة السر مش صح' }, { status: 401 });
   }
 
+  // Platform admin never signs in with a password: a shared or leaked password must
+  // not be able to reach the admin area. Admin access goes through Google with an
+  // allowlisted address (ADMIN_EMAILS), or an explicit server flag for local work.
+  if (user.role === 'admin' && process.env.ALLOW_ADMIN_PASSWORD_LOGIN !== '1') {
+    return NextResponse.json({ error: 'دخول الإدارة مش متاح بكلمة سر. استخدم حساب جوجل المسجل للإدارة.' }, { status: 403 });
+  }
+
+  if (user.suspended) {
+    return NextResponse.json({ error: 'الحساب ده موقوف من إدارة المنصة. كلّم الدعم.' }, { status: 403 });
+  }
+
   await clearAttempts(`login:${ip}:${phone}`);
   await createSession(user.id, { ip, ua: req.headers.get('user-agent') ?? undefined });
-  return NextResponse.json({ ok: true, redirect: homeFor(user.role) });
+  const next = safeNext(body.next);
+  return NextResponse.json({ ok: true, redirect: next ?? homeFor(user.role) });
 }

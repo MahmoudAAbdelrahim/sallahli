@@ -58,8 +58,12 @@ export async function GET(req: NextRequest) {
     }
     if (!userId) return NextResponse.redirect(`${origin}/login?google=failed`);
 
+    // Signing in never changes a role. Platform admin is provisioned by hand on a
+    // single verified account, and this route cannot grant or link it: fail closed.
+    const row = await one<{ role: string }>('select role from users where id = $1 limit 1', [userId]);
+
     await createSession(userId, { ua: req.headers.get('user-agent') ?? undefined });
-    return NextResponse.redirect(`${origin}/dashboard`);
+    return NextResponse.redirect(`${origin}${row?.role === 'admin' ? '/admin' : '/dashboard'}`);
   } catch {
     return NextResponse.redirect(`${origin}/login?google=failed`);
   }

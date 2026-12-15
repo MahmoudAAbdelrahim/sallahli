@@ -62,14 +62,17 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
       <main className="shell" style={{ paddingTop: 18, paddingBottom: 30 }}>
         <div className="stack" style={{ gap: 6, marginBottom: 14 }}>
           <span className="eyebrow">مقارنة</span>
-          <h1 className="h2">قارن جهازين بالمواصفات</h1>
-          <p className="muted small">اختار أي جهازين من المتاجر، أو من العيّنات اللي مش معروضة للبيع، وشوف الفرق صف صف.</p>
+          <h1 className="h2">قارن جهازك القديم بالجديد</h1>
+          <p className="muted small">
+            الجهاز الأول هو اللي معاك دلوقتي، والتاني هو اللي بتفكر تشتريه. اختار أي جهازين من المتاجر، أو من العيّنات
+            اللي مش معروضة للبيع، وشوف الفرق صف صف.
+          </p>
         </div>
 
         <form className="card form-grid" action="/compare" method="get">
           <div className="grid g2">
             <label className="field">
-              <span className="label">الجهاز الأول</span>
+              <span className="label">جهازك القديم</span>
               <select className="select" name="a" defaultValue={a?.key ?? ''}>
                 <option value="">اختار جهاز</option>
                 {options.map((o) => (
@@ -78,7 +81,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
               </select>
             </label>
             <label className="field">
-              <span className="label">الجهاز التاني</span>
+              <span className="label">الجهاز الجديد</span>
               <select className="select" name="b" defaultValue={b?.key ?? ''}>
                 <option value="">اختار جهاز</option>
                 {options.map((o) => (
@@ -89,8 +92,11 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
           </div>
           <div className="row wrap" style={{ gap: 8 }}>
             <button className="btn" type="submit">قارن</button>
-            {a?.href && <Link className="btn btn--ghost btn--sm" href={a.href}>صفحة الجهاز الأول</Link>}
-            {b?.href && <Link className="btn btn--ghost btn--sm" href={b.href}>صفحة الجهاز التاني</Link>}
+            {a && b && (
+              <Link className="btn btn--ghost btn--sm" href={`/compare?a=${b.key}&b=${a.key}`}>بدّل الجهازين</Link>
+            )}
+            {a?.href && <Link className="btn btn--ghost btn--sm" href={a.href}>صفحة الجهاز القديم</Link>}
+            {b?.href && <Link className="btn btn--ghost btn--sm" href={b.href}>صفحة الجهاز الجديد</Link>}
           </div>
         </form>
 
@@ -102,10 +108,14 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                   <tr>
                     <th>المواصفة</th>
                     <th>
+                      <span className="tiny dim">جهازك القديم</span>
+                      <br />
                       {a.label}
                       <div className="tiny dim">{categoryLabel(a.category)}{a.demo ? ' · بيانات تجريبية' : ''}</div>
                     </th>
                     <th>
+                      <span className="tiny dim">الجهاز الجديد</span>
+                      <br />
                       {b.label}
                       <div className="tiny dim">{categoryLabel(b.category)}{b.demo ? ' · بيانات تجريبية' : ''}</div>
                     </th>

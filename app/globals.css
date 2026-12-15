@@ -532,3 +532,23 @@ main.shell { flex: 1 0 auto; }
 }
 .w-item .w-top .num { white-space: nowrap; }
 .w-item .w-time { white-space: normal; }
+
+/* ===== before / after comparison of the same device ===== */
+.ba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ba-cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ba-cell .photo { aspect-ratio: 4 / 3; }
+.ba-label { font-size: 12px; font-weight: 600; color: var(--ink-2); text-align: center; }
+.ba-empty {
+  display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3;
+  border: 1px dashed var(--line); border-radius: var(--r-md);
+  color: var(--ink-2); font-size: 12px; text-align: center; padding: 8px;
+}
+
+/* ===== account type picker ===== */
+.role-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.role-pick .chip { height: auto; padding: 10px 8px; flex-direction: column; gap: 2px; justify-content: center; white-space: normal; text-align: center; }
+.role-pick .chip small { font-size: 11px; font-weight: 500; opacity: 0.78; }
+
+/* ===== google sign-in button ===== */
+.btn--google { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--surface); }
+.btn--google svg { flex: 0 0 auto; }

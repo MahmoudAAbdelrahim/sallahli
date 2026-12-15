@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { marketOpen } from '@/lib/admin';
 import { apiUser } from '@/lib/auth';
 import { one, pool } from '@/lib/db';
 import { FEE_PCT, feeSplit, purchaseCode } from '@/lib/market';
@@ -8,6 +9,7 @@ import { oneOf } from '@/lib/validate';
 export async function POST(req: NextRequest) {
   const user = await apiUser();
   if (!user) return NextResponse.json({ error: 'لازم تدخل الأول' }, { status: 401 });
+  if (!(await marketOpen())) return NextResponse.json({ error: 'السوق مقفول دلوقتي من إدارة المنصة.' }, { status: 409 });
 
   const limit = await rateLimit(`buy:${user.id}`, 20, 3600);
   if (!limit.ok) return NextResponse.json({ error: 'عمليات كتير في وقت قصير. جرّب بعد شوية.' }, { status: 429 });

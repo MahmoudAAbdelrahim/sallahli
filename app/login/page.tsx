@@ -8,10 +8,15 @@ import { getSessionUser } from '@/lib/auth';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'دخول — صلّحلي' };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ google?: string; next?: string }>;
+}) {
   const user = await getSessionUser();
-  const { google } = await searchParams;
+  const { google, next } = await searchParams;
   if (user) redirect(user.role === 'workshop' ? '/dashboard/workshop' : '/dashboard');
+  const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
   return (
     <>
@@ -25,7 +30,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             </Link>
             <div className="stack" style={{ gap: 2 }}>
               <h1 className="h3">دخول</h1>
-              <p className="small dim">بحسابك تتابع طلباتك أو تدير ورشتك.</p>
+              <p className="small dim">بحسابك تتابع طلباتك أو تدير محلك.</p>
             </div>
             {google === 'unconfigured' && (
               <div className="note note--info small">
@@ -36,7 +41,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             {google && google !== 'unconfigured' && (
               <div className="note note--err small">الدخول بجوجل ما كملش. جرّب تاني أو ادخل بالموبايل.</div>
             )}
-            <AuthForm mode="login" />
+            <AuthForm mode="login" googleConfigured={googleConfigured} next={next} />
           </div>
         </div>
       </main>

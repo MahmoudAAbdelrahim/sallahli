@@ -298,3 +298,56 @@ create table if not exists store_reviews (
   created_at timestamptz not null default now()
 );
 create index if not exists store_reviews_store_idx on store_reviews(store_id);
+
+-- ===== listing chat: buyer ↔ seller, separate from the repair-order chat =====
+create table if not exists listing_threads (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references listings(id) on delete cascade,
+  buyer_id uuid not null references users(id) on delete cascade,
+  seller_id uuid not null references users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  last_message_at timestamptz,
+  unique (listing_id, buyer_id)
+);
+create index if not exists listing_threads_buyer_idx on listing_threads(buyer_id);
+create index if not exists listing_threads_seller_idx on listing_threads(seller_id);
+
+create table if not exists listing_messages (
+  id bigserial primary key,
+  thread_id uuid not null references listing_threads(id) on delete cascade,
+  sender_id uuid not null references users(id) on delete cascade,
+  body text not null,
+  created_at timestamptz not null default now(),
+  read_at timestamptz
+);
+create index if not exists listing_messages_thread_idx on listing_messages(thread_id, id);
+
+-- ===== platform admin =====
+alter table users drop constraint if exists users_role_check;
+alter table users add constraint users_role_check check (role in ('customer','workshop','admin'));
+alter table users add column if not exists suspended boolean not null default false;
+alter table stores add column if not exists suspended boolean not null default false;
+
+create table if not exists reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter_id uuid not null references users(id) on delete cascade,
+  target_type text not null check (target_type in ('listing','store')),
+  target_id uuid not null,
+  reason text not null,
+  status text not null default 'open' check (status in ('open','resolved','dismissed')),
+  created_at timestamptz not null default now(),
+  resolved_at timestamptz,
+  resolved_by uuid references users(id) on delete set null
+);
+create index if not exists reports_status_idx on reports(status, created_at desc);
+
+create table if not exists platform_settings (
+  key text primary key,
+  value text not null,
+  updated_at timestamptz not null default now(),
+  updated_by uuid references users(id) on delete set null
+);
+insert into platform_settings (key, value) values ('market_open','1'), ('store_signup_open','1')
+  on conflict (key) do nothing;
+
+alter table users add column if not exists demo boolean not null default false;

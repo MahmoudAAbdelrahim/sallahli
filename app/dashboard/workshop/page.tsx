@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import StatusBadge from '@/components/StatusBadge';
 import { requireUser } from '@/lib/auth';
-import { q } from '@/lib/db';
+import { one, q } from '@/lib/db';
 import type { OrderStatus } from '@/lib/domain';
 import { egp, when } from '@/lib/format';
 
@@ -20,8 +20,89 @@ type Row = {
   technician_name: string | null;
 };
 
+/** A shop owner who runs a market store but has no repair workshop on this account. */
+async function StoreOwnerHome({ user }: { user: { id: string; name: string } }) {
+  const store = await one<{ id: string; name: string; slug: string; area: string | null; demo: boolean }>(
+    'select id, name, slug, area, demo from stores where owner_id = $1 limit 1',
+    [user.id],
+  );
+  if (!store) {
+    return (
+      <div className="stack" style={{ gap: 12, paddingTop: 16 }}>
+        <h1 className="h2">أهلًا {user.name.split(' ')[0]}</h1>
+        <div className="empty">مفيش محل مربوط بالحساب ده لسه.</div>
+        <Link className="btn" href="/dashboard/store" style={{ alignSelf: 'flex-start' }}>افتح صفحة متجري</Link>
+      </div>
+    );
+  }
+
+  const s = await one<{ listings: string; active: string; balance: string; sales: string; chats: string }>(
+    `select
+       (select count(*) from listings where store_id = $1)::text as listings,
+       (select count(*) from listings where store_id = $1 and status = 'active')::text as active,
+       coalesce((select balance from wallets where store_id = $1), 0)::text as balance,
+       (select count(*) from purchase_orders where store_id = $1)::text as sales,
+       (select count(*) from listing_threads where seller_id = $2)::text as chats`,
+    [store.id, user.id],
+  );
+  const stats = s ?? { listings: '0', active: '0', balance: '0', sales: '0', chats: '0' };
+
+  return (
+    <>
+      <div className="dash-head">
+        <span className="eyebrow">لوحة المحل</span>
+        <h1 className="h2">{store.name}</h1>
+        <p className="small dim">
+          {store.area ?? 'أسيوط'} · {store.demo ? 'بيانات تجريبية' : 'محل مسجّل من صاحبه'}
+        </p>
+      </div>
+
+      <div className="grid g4" style={{ marginBottom: 14 }}>
+        <div className="stat"><b className="num">{stats.active}</b><span>جهاز معروض</span></div>
+        <div className="stat"><b className="num">{stats.listings}</b><span>كل الأجهزة</span></div>
+        <div className="stat"><b className="num">{stats.sales}</b><span>عمليات بيع</span></div>
+        <div className="stat"><b className="num">{egp(stats.balance)}</b><span>رصيد المحفظة</span></div>
+      </div>
+
+      <div className="dash-grid dash-grid--2">
+        <div className="card stack" style={{ gap: 10 }}>
+          <span className="card-title">إدارة المحل</span>
+          <div className="grid g2">
+            <Link className="item item--link" href="/dashboard/store">
+              <div className="grow"><b className="small">متجري</b><div className="tiny dim">ضيف أجهزة وعدّل المعروض</div></div>
+            </Link>
+            <Link className="item item--link" href="/dashboard/wallet">
+              <div className="grow"><b className="small">المحفظة</b><div className="tiny dim">النسبة والصافي والسحب</div></div>
+            </Link>
+            <Link className="item item--link" href="/dashboard/ads">
+              <div className="grow"><b className="small">الإعلانات</b><div className="tiny dim">اشتراكات شهرية اختيارية</div></div>
+            </Link>
+            <Link className="item item--link" href="/dashboard/chat">
+              <div className="grow"><b className="small">الشات</b><div className="tiny dim">{stats.chats} محادثة على إعلاناتك</div></div>
+            </Link>
+          </div>
+        </div>
+
+        <div className="card stack" style={{ gap: 8 }}>
+          <span className="card-title">صلاحيات الحساب</span>
+          <p className="small muted">
+            الحساب ده بيدير محل واحد بس: أجهزته ومبيعاته ومحفظته. مفيش أي وصول لبيانات محلات تانية أو لصلاحيات إدارة المنصة.
+          </p>
+          <p className="small muted">
+            لو عايز تربط ورشة صيانة بالحساب ده كمان، ده إعداد منفصل مش جزء من تسجيل المحل.
+          </p>
+          <Link className="btn btn--ghost btn--sm" href={`/stores/${store.slug}`} style={{ alignSelf: 'flex-start' }}>
+            شوف صفحة المحل زي ما العملاء شايفينها
+          </Link>
+        </div>
+      </div>
+    </>
+  );
+}
+
 export default async function WorkshopDashboard() {
   const user = await requireUser('workshop');
+  if (!user.workshop_id) return <StoreOwnerHome user={user} />;
 
   const [orders, stats] = await Promise.all([
     q<Row>(

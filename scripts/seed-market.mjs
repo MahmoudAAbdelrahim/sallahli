@@ -284,6 +284,32 @@ for (const [title, image] of imageFixes) {
 }
 await client.query("update listings set title = 'سماعة أذن (بيانات تجريبية)' where title = 'سماعة بلوتوث (بيانات تجريبية)'");
 
+// Each demo store gets its own owner account, so the buyer ↔ seller chat has a real
+// second side. Demo logins, same demo password as the other demo accounts.
+const demoOwnerHash = (await client.query("select password_hash from users where phone = '01000000002'")).rows[0]?.password_hash;
+const demoOwners = [
+  ['كريم شوقي', '01000000005', 'mobile-zone'],
+  ['نور الدين صابر', '01000000006', 'tech-point'],
+];
+if (demoOwnerHash) {
+  for (const [ownerName, ownerPhone, ownerSlug] of demoOwners) {
+    let ownerRow = (await client.query('select id from users where phone = $1', [ownerPhone])).rows[0];
+    if (!ownerRow) {
+      ownerRow = (
+        await client.query(
+          "insert into users (name, phone, password_hash, role) values ($1,$2,$3,'workshop') returning id",
+          [ownerName, ownerPhone, demoOwnerHash],
+        )
+      ).rows[0];
+    }
+    await client.query('update stores set owner_id = $2 where slug = $1 and owner_id is null', [ownerSlug, ownerRow.id]);
+  }
+}
+
+// No demo platform-admin account is seeded on purpose. The admin role has no
+// password login (see /api/auth/login) and is granted only to ADMIN_EMAILS through
+// Google sign-in, so a shared demo password can never reach the admin area.
+
 const counts = await client.query(
   `select (select count(*) from stores)::int as stores,
           (select count(*) from listings)::int as listings,

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Footer from '@/components/Footer';
 import TopBar from '@/components/TopBar';
+import { marketOpen } from '@/lib/admin';
 import { getSessionUser } from '@/lib/auth';
 import { q } from '@/lib/db';
 import { egp } from '@/lib/format';
@@ -33,6 +34,24 @@ export default async function MarketPage({
 }) {
   const user = await getSessionUser();
   const sp = await searchParams;
+  if (!(await marketOpen())) {
+    return (
+      <>
+        <TopBar user={user} />
+        <main className="shell" style={{ paddingTop: 24, paddingBottom: 40 }}>
+          <div className="card stack" style={{ gap: 10 }}>
+            <span className="eyebrow">السوق</span>
+            <h1 className="h2">السوق مقفول مؤقتًا</h1>
+            <p className="muted small">
+              إدارة المنصة قفلت السوق دلوقتي. الإعلانات والشراء والشات على الإعلانات واقفين لحد ما يترجع يفتح.
+            </p>
+            <Link className="btn btn--ghost btn--sm" href="/" style={{ alignSelf: 'flex-start' }}>رجوع للرئيسية</Link>
+          </div>
+        </main>
+        <Footer />
+      </>
+    );
+  }
   const cat = FILTERS.some((f) => f.key === sp.cat) ? sp.cat! : 'all';
   const storeSlug = (sp.store ?? '').slice(0, 60);
   const term = (sp.q ?? '').trim().slice(0, 60);

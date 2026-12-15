@@ -14,7 +14,7 @@ const KEYLEN = 64;
 const SESSION_COOKIE = 'slh_session';
 const SESSION_DAYS = 30;
 
-export type Role = 'customer' | 'workshop';
+export type Role = 'customer' | 'workshop' | 'admin';
 
 export type SessionUser = {
   id: string;
@@ -87,7 +87,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
        from sessions s
        join users u on u.id = s.user_id
        left join workshops w on w.owner_id = u.id
-      where s.token_hash = $1 and s.expires_at > now()
+      where s.token_hash = $1 and s.expires_at > now() and u.suspended = false
       limit 1`,
     [tokenHash(token)],
   );
@@ -111,5 +111,6 @@ export async function apiUser(role?: Role): Promise<SessionUser | null> {
 }
 
 export function homeFor(role: Role): string {
+  if (role === 'admin') return '/admin';
   return role === 'workshop' ? '/dashboard/workshop' : '/dashboard';
 }

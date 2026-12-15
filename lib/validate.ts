@@ -37,6 +37,13 @@ export function oneOf<T extends string>(input: unknown, allowed: readonly T[]): 
   return (allowed as readonly string[]).includes(value) ? (value as T) : null;
 }
 
+/** Only same-site paths are accepted as a post-login destination. */
+export function safeNext(input: unknown): string | null {
+  const value = String(input ?? '');
+  if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/api')) return null;
+  return value.slice(0, 300);
+}
+
 export function errors(list: (FieldError | null)[]): FieldError[] {
   return list.filter((e): e is FieldError => e !== null);
 }
