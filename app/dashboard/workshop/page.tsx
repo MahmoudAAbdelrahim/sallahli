@@ -102,6 +102,15 @@ export default async function WorkshopDashboard() {
               <Link className="item item--link" href="/dashboard/images">
                 <div className="grow"><b className="small">صور الموقع</b><div className="tiny dim">غيّر أي صورة</div></div>
               </Link>
+              <Link className="item item--link" href="/dashboard/wallet">
+                <div className="grow"><b className="small">المحفظة</b><div className="tiny dim">النسبة والصافي</div></div>
+              </Link>
+              <Link className="item item--link" href="/dashboard/store">
+                <div className="grow"><b className="small">متجري</b><div className="tiny dim">أجهزة السوق</div></div>
+              </Link>
+              <Link className="item item--link" href="/dashboard/ads">
+                <div className="grow"><b className="small">الإعلانات</b><div className="tiny dim">اشتراكات اختيارية</div></div>
+              </Link>
             </div>
           </div>
           <div className="card stack" style={{ gap: 8 }}>

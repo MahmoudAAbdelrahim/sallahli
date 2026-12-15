@@ -88,6 +88,12 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           </>
         )}
       </p>
+          <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+        <span className="hr grow" aria-hidden="true" />
+        <span className="tiny dim">أو</span>
+        <span className="hr grow" aria-hidden="true" />
+      </div>
+      <a className="btn btn--ghost" href="/api/auth/google/start">كمّل بحساب جوجل</a>
     </form>
   );
 }

@@ -7,11 +7,12 @@ import ThemeToggle from './ThemeToggle';
 
 const links = [
   { href: '/', label: 'الرئيسية' },
-  { href: '/repair', label: 'صيانة' },
   { href: '/market', label: 'السوق' },
+  { href: '/stores', label: 'المتاجر' },
+  { href: '/repair', label: 'صيانة' },
   { href: '/track', label: 'تتبع الطلب' },
   { href: '/pricing', label: 'الأسعار' },
-  { href: '/technicians', label: 'الفنيين' },
+  { href: '/how-it-works', label: 'إزاي يعمل' },
 ];
 
 export default function TopBar({ user }: { user: SessionUser | null }) {

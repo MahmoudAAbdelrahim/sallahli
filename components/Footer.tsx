@@ -16,6 +16,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="foot-text">{SHOP.tagline}</p>
+            <p className="foot-text foot-text--platform">{SHOP.platform}</p>
             <div className="foot-chips">
               <span className="foot-chip">ضمان مكتوب 3 شهور</span>
               <span className="foot-chip">فحص قبل الشغل</span>

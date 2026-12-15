@@ -1,0 +1,134 @@
+import Link from 'next/link';
+import Footer from '@/components/Footer';
+import TopBar from '@/components/TopBar';
+import { getSessionUser } from '@/lib/auth';
+import { one, q } from '@/lib/db';
+import { categoryLabel, SPEC_FIELDS, type Specs } from '@/lib/market';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'مقارنة الأجهزة — صلّحلي' };
+
+type Option = { key: string; label: string; category: string | null; specs: Specs; price: string | null; href: string | null; demo: boolean };
+
+async function loadOptions(): Promise<Option[]> {
+  const [listings, catalog] = await Promise.all([
+    q<{ id: string; title: string; category: string | null; specs: Specs | null; price: string }>(
+      "select id, title, category, specs, price from listings where status = 'active' and for_sale order by created_at desc limit 80",
+    ),
+    q<{ id: string; label: string; category: string; specs: Specs | null }>(
+      'select id, label, category, specs from device_catalog order by created_at limit 40',
+    ),
+  ]);
+  return [
+    ...listings.map((l) => ({
+      key: l.id,
+      label: l.title,
+      category: l.category,
+      specs: l.specs ?? {},
+      price: l.price,
+      href: `/market/${l.id}`,
+      demo: l.title.includes('بيانات تجريبية'),
+    })),
+    ...catalog.map((c) => ({
+      key: `c-${c.id}`,
+      label: c.label,
+      category: c.category,
+      specs: c.specs ?? {},
+      price: null,
+      href: null,
+      demo: true,
+    })),
+  ];
+}
+
+export default async function ComparePage({ searchParams }: { searchParams: Promise<{ a?: string; b?: string }> }) {
+  const user = await getSessionUser();
+  const sp = await searchParams;
+  const options = await loadOptions();
+  const a = options.find((o) => o.key === sp.a) ?? null;
+  const b = options.find((o) => o.key === sp.b) ?? null;
+
+  return (
+    <>
+      <TopBar user={user} />
+      <main className="shell" style={{ paddingTop: 18, paddingBottom: 30 }}>
+        <div className="stack" style={{ gap: 6, marginBottom: 14 }}>
+          <span className="eyebrow">مقارنة</span>
+          <h1 className="h2">قارن جهازين بالمواصفات</h1>
+          <p className="muted small">اختار أي جهازين من المتاجر، أو من العيّنات اللي مش معروضة للبيع، وشوف الفرق صف صف.</p>
+        </div>
+
+        <form className="card form-grid" action="/compare" method="get">
+          <div className="grid g2">
+            <label className="field">
+              <span className="label">الجهاز الأول</span>
+              <select className="select" name="a" defaultValue={a?.key ?? ''}>
+                <option value="">اختار جهاز</option>
+                {options.map((o) => (
+                  <option key={o.key} value={o.key}>{o.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span className="label">الجهاز التاني</span>
+              <select className="select" name="b" defaultValue={b?.key ?? ''}>
+                <option value="">اختار جهاز</option>
+                {options.map((o) => (
+                  <option key={o.key} value={o.key}>{o.label}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="row wrap" style={{ gap: 8 }}>
+            <button className="btn" type="submit">قارن</button>
+            {a?.href && <Link className="btn btn--ghost btn--sm" href={a.href}>صفحة الجهاز الأول</Link>}
+            {b?.href && <Link className="btn btn--ghost btn--sm" href={b.href}>صفحة الجهاز التاني</Link>}
+          </div>
+        </form>
+
+        {a && b ? (
+          <div className="card" style={{ marginTop: 16, padding: 0, overflow: 'hidden' }}>
+            <div className="scroll-x">
+              <table className="table compare-table">
+                <thead>
+                  <tr>
+                    <th>المواصفة</th>
+                    <th>
+                      {a.label}
+                      <div className="tiny dim">{categoryLabel(a.category)}{a.demo ? ' · بيانات تجريبية' : ''}</div>
+                    </th>
+                    <th>
+                      {b.label}
+                      <div className="tiny dim">{categoryLabel(b.category)}{b.demo ? ' · بيانات تجريبية' : ''}</div>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {SPEC_FIELDS.map((f) => {
+                    const va = a.specs[f.key] ?? '—';
+                    const vb = b.specs[f.key] ?? '—';
+                    return (
+                      <tr key={f.key}>
+                        <th>{f.label}</th>
+                        <td className={va === vb ? '' : 'diff'}>{va}</td>
+                        <td className={va === vb ? '' : 'diff'}>{vb}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : (
+          <div className="empty" style={{ marginTop: 16 }}>اختار جهازين من القايمة فوق واضغط «قارن».</div>
+        )}
+
+        <div className="note note--info small" style={{ marginTop: 16 }}>
+          المواصفات اللي مكتوب عليها «بيانات تجريبية» عيّنات للعرض بس. مواصفات الأجهزة الحقيقية بيدخلها المتجر من لوحة التحكم،
+          والمقارنة بتقرأها من نفس المكان.
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}

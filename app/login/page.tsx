@@ -8,8 +8,9 @@ import { getSessionUser } from '@/lib/auth';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'دخول — صلّحلي' };
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
   const user = await getSessionUser();
+  const { google } = await searchParams;
   if (user) redirect(user.role === 'workshop' ? '/dashboard/workshop' : '/dashboard');
 
   return (
@@ -26,6 +27,15 @@ export default async function LoginPage() {
               <h1 className="h3">دخول</h1>
               <p className="small dim">بحسابك تتابع طلباتك أو تدير ورشتك.</p>
             </div>
+            {google === 'unconfigured' && (
+              <div className="note note--info small">
+                الدخول بجوجل لسه محتاج إعداد: محتاجين Client ID و Client Secret من جوجل يتحطوا في إعدادات المشروع.
+                لحد ما ده يحصل، الزرار بيرجعك هنا، والدخول بالموبايل شغال عادي.
+              </div>
+            )}
+            {google && google !== 'unconfigured' && (
+              <div className="note note--err small">الدخول بجوجل ما كملش. جرّب تاني أو ادخل بالموبايل.</div>
+            )}
             <AuthForm mode="login" />
           </div>
         </div>

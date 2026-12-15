@@ -4,62 +4,121 @@ import TopBar from '@/components/TopBar';
 import { getSessionUser } from '@/lib/auth';
 import { q } from '@/lib/db';
 import { egp } from '@/lib/format';
+import { CATEGORIES, categoryLabel } from '@/lib/market';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'السوق — صلّحلي' };
 
-type ListingRow = {
+type Row = {
   id: string;
   title: string;
-  kind: string;
   price: string;
-  area: string | null;
   condition: string | null;
-  seller: string | null;
+  area: string | null;
   image_url: string | null;
   verified: boolean;
+  category: string | null;
+  store_name: string | null;
+  store_slug: string | null;
+  store_demo: boolean | null;
+  rating: string | null;
 };
 
-const GROUPS = [
-  { key: 'all', label: 'الكل' },
-  { key: 'phones', label: 'موبايلات' },
-  { key: 'laptops', label: 'لابتوبات' },
-  { key: 'tablets', label: 'تابلت' },
-  { key: 'parts', label: 'قطع غيار' },
-  { key: 'accessories', label: 'إكسسوارات' },
-];
+const FILTERS = [{ key: 'all', label: 'الكل' }, ...CATEGORIES.map((c) => ({ key: c.key, label: c.label })), { key: 'parts', label: 'قطع غيار' }];
 
-export default async function MarketPage({ searchParams }: { searchParams: Promise<{ g?: string }> }) {
+export default async function MarketPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ cat?: string; store?: string; q?: string }>;
+}) {
   const user = await getSessionUser();
-  const { g } = await searchParams;
-  const group = GROUPS.some((x) => x.key === g) ? g! : 'all';
+  const sp = await searchParams;
+  const cat = FILTERS.some((f) => f.key === sp.cat) ? sp.cat! : 'all';
+  const storeSlug = (sp.store ?? '').slice(0, 60);
+  const term = (sp.q ?? '').trim().slice(0, 60);
 
-  const rows = await q<ListingRow>(
-    group === 'all'
-      ? 'select * from listings order by featured desc, created_at desc'
-      : 'select * from listings where "group" = $1 order by featured desc, created_at desc',
-    group === 'all' ? [] : [group],
-  );
+  const where: string[] = ["l.status = 'active'", 'l.for_sale = true'];
+  const args: unknown[] = [];
+  if (cat === 'parts') where.push("l.category = 'parts'");
+  else if (cat !== 'all') {
+    args.push(cat);
+    where.push(`l.category = $${args.length}`);
+  }
+  if (storeSlug) {
+    args.push(storeSlug);
+    where.push(`s.slug = $${args.length}`);
+  }
+  if (term) {
+    args.push(`%${term}%`);
+    where.push(`(l.title ilike $${args.length} or coalesce(l.description,'') ilike $${args.length})`);
+  }
+
+  let rows: Row[] = [];
+  try {
+    rows = await q<Row>(
+      `select l.id, l.title, l.price, l.condition, l.area, l.image_url, l.verified, l.category,
+              s.name as store_name, s.slug as store_slug, s.demo as store_demo,
+              (select round(avg(r.rating)::numeric, 1)::text from store_reviews r where r.store_id = s.id) as rating
+         from listings l
+         left join stores s on s.id = l.store_id
+        where ${where.join(' and ')}
+        order by l.featured desc, l.created_at desc
+        limit 60`,
+      args,
+    );
+  } catch {
+    rows = [];
+  }
+
+  const qs = (patch: Record<string, string>) => {
+    const params = new URLSearchParams();
+    if (cat !== 'all') params.set('cat', cat);
+    if (storeSlug) params.set('store', storeSlug);
+    if (term) params.set('q', term);
+    for (const [k, v] of Object.entries(patch)) {
+      if (v) params.set(k, v);
+      else params.delete(k);
+    }
+    const s = params.toString();
+    return s ? `/market?${s}` : '/market';
+  };
 
   return (
     <>
       <TopBar user={user} />
       <main className="shell" style={{ paddingTop: 18, paddingBottom: 30 }}>
-        <div className="stack" style={{ gap: 6, marginBottom: 14 }}>
-          <span className="eyebrow">السوق</span>
-          <h1 className="h2">أجهزة وقطع غيار</h1>
-          <p className="muted small">كل حاجة من صلّحلي: أجهزة مستعملة متفحصة وقطع غيار بأصلها.</p>
+        <div className="stack" style={{ gap: 6, marginBottom: 12 }}>
+          <span className="eyebrow">مول صلّحلي</span>
+          <h1 className="h2">كل الأجهزة الإلكترونية في مكان واحد</h1>
+          <p className="muted small">موبايلات، لابتوبات، تابلت، سماعات، ساعات، شاشات وأجهزة منزلية من متاجر مختلفة.</p>
         </div>
-        <div className="pill-row" style={{ marginBottom: 14 }}>
-          {GROUPS.map((x) => (
-            <Link key={x.key} href={x.key === 'all' ? '/market' : `/market?g=${x.key}`} className={`chip${group === x.key ? ' chip--on' : ''}`}>
-              {x.label}
+
+        <form className="row wrap" action="/market" style={{ gap: 8, marginBottom: 12 }}>
+          {cat !== 'all' && <input type="hidden" name="cat" value={cat} />}
+          {storeSlug && <input type="hidden" name="store" value={storeSlug} />}
+          <input className="input" type="search" name="q" defaultValue={term} placeholder="ابحث باسم الجهاز" aria-label="ابحث في السوق" />
+          <button className="btn btn--sm" type="submit">بحث</button>
+          <Link className="btn btn--sm btn--ghost" href="/compare">قارن جهازين</Link>
+        </form>
+
+        <div className="pill-row pill-row--wrap" style={{ marginBottom: 14 }}>
+          {FILTERS.map((f) => (
+            <Link key={f.key} href={qs({ cat: f.key === 'all' ? '' : f.key })} className={`chip${cat === f.key ? ' chip--on' : ''}`}>
+              {f.label}
             </Link>
           ))}
         </div>
+
+        {storeSlug && (
+          <div className="note note--info small row between" style={{ marginBottom: 12 }}>
+            <span>بتشوف معروض متجر واحد بس.</span>
+            <Link className="link small" href={qs({ store: '' })}>شوف كل المتاجر</Link>
+          </div>
+        )}
+
         <div className="grid g4">
           {rows.map((l) => (
-            <div key={l.id} className="card" style={{ padding: 0, overflow: 'hidden' }}>
+            <Link key={l.id} href={`/market/${l.id}`} className="card" style={{ padding: 0, overflow: 'hidden' }}>
               <div className="photo photo--1x1">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={l.image_url ?? '/img/listing-phone.jpg'} alt={l.title} />
@@ -67,16 +126,24 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
               </div>
               <div className="stack" style={{ gap: 4, padding: 12 }}>
                 <b className="small">{l.title}</b>
-                <span className="tiny dim">{l.condition} · {l.area}</span>
+                <span className="tiny dim">
+                  {categoryLabel(l.category)} · {l.condition ?? 'حالة غير محددة'}
+                </span>
                 <div className="row between">
                   <b className="num">{egp(l.price)}</b>
-                  <span className="tiny dim">{l.seller}</span>
+                  {l.rating && <span className="tiny dim">★ {l.rating}</span>}
                 </div>
+                {l.store_name && (
+                  <span className="tiny dim">
+                    {l.store_name}
+                    {l.store_demo ? ' · بيانات تجريبية' : ''}
+                  </span>
+                )}
               </div>
-            </div>
+            </Link>
           ))}
         </div>
-        {rows.length === 0 && <div className="empty">مفيش معروض في القسم ده دلوقتي.</div>}
+        {rows.length === 0 && <div className="empty">مفيش حاجة مطابقة للفلتر ده. جرّب قسم تاني أو ابحث باسم تاني.</div>}
       </main>
       <Footer />
     </>

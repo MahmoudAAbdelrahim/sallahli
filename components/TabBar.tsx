@@ -11,15 +11,15 @@ export default function TabBar({ role }: { role: 'customer' | 'workshop' }) {
   const customerTabs: Tab[] = [
     { href: '/dashboard', label: 'الرئيسية', icon: <IconHome /> },
     { href: '/dashboard/orders', label: 'طلباتي', icon: <IconWrench /> },
+    { href: '/dashboard/purchases', label: 'مشترياتي', icon: <IconBox /> },
     { href: '/dashboard/chat', label: 'الشات', icon: <IconChat /> },
-    { href: '/repair', label: 'طلب جديد', icon: <IconBox /> },
   ];
   const workshopTabs: Tab[] = [
     { href: '/dashboard/workshop', label: 'الإدارة', icon: <IconHome /> },
     { href: '/dashboard/orders', label: 'الطلبات', icon: <IconWrench /> },
+    { href: '/dashboard/wallet', label: 'المحفظة', icon: <IconChart /> },
     { href: '/dashboard/chat', label: 'الشات', icon: <IconChat /> },
-    { href: '/dashboard/inventory', label: 'المخزون', icon: <IconBox /> },
-    { href: '/dashboard/revenue', label: 'الإيرادات', icon: <IconChart /> },
+    { href: '/dashboard/store', label: 'متجري', icon: <IconBox /> },
   ];
   const tabs = role === 'workshop' ? workshopTabs : customerTabs;
 

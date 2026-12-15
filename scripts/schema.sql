@@ -163,3 +163,138 @@ create table if not exists audit_log (
   entity_id text,
   created_at timestamptz not null default now()
 );
+
+-- ===== marketplace (multi-store mall) =====
+alter table users alter column phone drop not null;
+alter table users add column if not exists email text;
+alter table users add column if not exists google_sub text;
+create unique index if not exists users_google_sub_uniq on users(google_sub) where google_sub is not null;
+
+create table if not exists stores (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid references users(id) on delete set null,
+  name text not null,
+  slug text not null unique,
+  about text,
+  area text,
+  phone text,
+  logo_url text,
+  verified boolean not null default false,
+  demo boolean not null default true,
+  created_at timestamptz not null default now()
+);
+create index if not exists stores_owner_idx on stores(owner_id);
+
+alter table listings add column if not exists store_id uuid references stores(id) on delete set null;
+alter table listings add column if not exists category text;
+alter table listings add column if not exists specs jsonb not null default '{}'::jsonb;
+alter table listings add column if not exists description text;
+alter table listings add column if not exists seller_user_id uuid references users(id) on delete set null;
+alter table listings add column if not exists status text not null default 'active';
+alter table listings add column if not exists stock integer not null default 1;
+alter table listings add column if not exists for_sale boolean not null default true;
+create index if not exists listings_store_idx on listings(store_id);
+create index if not exists listings_category_idx on listings(category);
+
+create table if not exists device_catalog (
+  id uuid primary key default gen_random_uuid(),
+  label text not null,
+  category text not null,
+  specs jsonb not null default '{}'::jsonb,
+  listed boolean not null default false,
+  demo boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists purchase_orders (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  buyer_id uuid not null references users(id) on delete cascade,
+  store_id uuid not null references stores(id) on delete cascade,
+  listing_id uuid references listings(id) on delete set null,
+  title text not null,
+  amount numeric(10,2) not null,
+  fee_pct numeric(5,2) not null default 15,
+  fee numeric(10,2) not null,
+  net numeric(10,2) not null,
+  method text not null default 'vodafone_cash' check (method in ('vodafone_cash','cash_on_delivery')),
+  status text not null default 'paid_demo' check (status in ('paid_demo','delivered','canceled')),
+  simulated boolean not null default true,
+  created_at timestamptz not null default now()
+);
+create index if not exists purchases_buyer_idx on purchase_orders(buyer_id);
+create index if not exists purchases_store_idx on purchase_orders(store_id);
+
+create table if not exists wallets (
+  store_id uuid primary key references stores(id) on delete cascade,
+  balance numeric(10,2) not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists wallet_entries (
+  id bigserial primary key,
+  store_id uuid not null references stores(id) on delete cascade,
+  purchase_id uuid references purchase_orders(id) on delete set null,
+  kind text not null check (kind in ('sale','withdrawal','ad_subscription','refund')),
+  gross numeric(10,2) not null default 0,
+  fee_pct numeric(5,2) not null default 0,
+  fee numeric(10,2) not null default 0,
+  net numeric(10,2) not null default 0,
+  note text,
+  simulated boolean not null default true,
+  created_at timestamptz not null default now()
+);
+create index if not exists wallet_entries_store_idx on wallet_entries(store_id, id desc);
+
+create table if not exists withdrawals (
+  id uuid primary key default gen_random_uuid(),
+  store_id uuid not null references stores(id) on delete cascade,
+  amount numeric(10,2) not null,
+  method text not null default 'cash_courier' check (method in ('cash_courier','vodafone_cash')),
+  status text not null default 'code_sent' check (status in ('code_sent','completed','canceled')),
+  code text,
+  simulated boolean not null default true,
+  created_at timestamptz not null default now(),
+  completed_at timestamptz
+);
+create index if not exists withdrawals_store_idx on withdrawals(store_id, created_at desc);
+
+create table if not exists ad_plans (
+  id text primary key,
+  name text not null,
+  price numeric(10,2) not null,
+  days integer not null,
+  blurb text
+);
+
+create table if not exists ad_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  store_id uuid not null references stores(id) on delete cascade,
+  plan_id text not null references ad_plans(id),
+  status text not null default 'active' check (status in ('active','canceled','expired')),
+  started_at timestamptz not null default now(),
+  ends_at timestamptz not null,
+  simulated boolean not null default true
+);
+create index if not exists ad_subs_store_idx on ad_subscriptions(store_id);
+
+create table if not exists verifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  method text not null check (method in ('face','id_selfie')),
+  status text not null default 'approved_demo' check (status in ('pending','approved_demo','rejected')),
+  simulated boolean not null default true,
+  created_at timestamptz not null default now()
+);
+create index if not exists verifications_user_idx on verifications(user_id);
+
+create table if not exists store_reviews (
+  id uuid primary key default gen_random_uuid(),
+  store_id uuid not null references stores(id) on delete cascade,
+  purchase_id uuid references purchase_orders(id) on delete set null,
+  customer_id uuid references users(id) on delete set null,
+  rating integer not null check (rating between 1 and 5),
+  body text,
+  created_at timestamptz not null default now()
+);
+create index if not exists store_reviews_store_idx on store_reviews(store_id);

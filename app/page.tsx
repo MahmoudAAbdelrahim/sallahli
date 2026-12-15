@@ -4,12 +4,25 @@ import TopBar from '@/components/TopBar';
 import { IconArrow, IconCamera, IconCheck, IconShield, IconStar, IconTruck, IconWrench } from '@/components/Icons';
 import { getSessionUser } from '@/lib/auth';
 import { getImages } from '@/lib/images';
+import HowToBanner from '@/components/HowToBanner';
+import { CATEGORIES } from '@/lib/market';
 import { q } from '@/lib/db';
 import { egp } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
-type ListingRow = { id: string; title: string; price: string; area: string | null; condition: string | null; image_url: string | null; verified: boolean };
+type ListingRow = {
+  id: string;
+  title: string;
+  price: string;
+  area: string | null;
+  condition: string | null;
+  image_url: string | null;
+  verified: boolean;
+  store_name: string | null;
+  store_slug: string | null;
+};
+type StoreRow = { id: string; name: string; slug: string; rating: string | null };
 type TechRow = { id: string; name: string; specialty: string | null; rating: string | null; jobs_done: number };
 
 export default async function HomePage() {
@@ -18,10 +31,20 @@ export default async function HomePage() {
 
   let listings: ListingRow[] = [];
   let techs: TechRow[] = [];
+  let stores: StoreRow[] = [];
   let counts = { orders: 0, delivered: 0, customers: 0 };
   try {
     listings = await q<ListingRow>(
-      'select id, title, price, area, condition, image_url, verified from listings order by featured desc, created_at desc limit 4',
+      `select l.id, l.title, l.price, l.area, l.condition, l.image_url, l.verified,
+              s.name as store_name, s.slug as store_slug
+         from listings l left join stores s on s.id = l.store_id
+        where l.status = 'active' and l.for_sale
+        order by l.featured desc, l.created_at desc limit 4`,
+    );
+    stores = await q<StoreRow>(
+      `select s.id, s.name, s.slug,
+              (select round(avg(r.rating)::numeric, 1)::text from store_reviews r where r.store_id = s.id) as rating
+         from stores s order by s.verified desc, s.created_at limit 6`,
     );
     techs = await q<TechRow>(
       'select id, name, specialty, rating, jobs_done from technicians where active = true order by jobs_done desc limit 3',
@@ -54,6 +77,7 @@ export default async function HomePage() {
     <>
       <TopBar user={user} />
       <main className="shell">
+        <HowToBanner />
         <section className="hero">
           <div className="hero-copy">
             <span className="eyebrow">أسيوط · صيانة موثقة</span>
@@ -84,6 +108,44 @@ export default async function HomePage() {
                 <div className="tiny dim">على الإصلاح والقطعة</div>
               </div>
             </div>
+          </div>
+        </section>
+
+        <section className="sect">
+          <div className="sect-head">
+            <div className="stack" style={{ gap: 4 }}>
+              <span className="eyebrow">المتاجر</span>
+              <h2 className="h2">متاجر بتبيع في صلّحلي</h2>
+            </div>
+            <Link className="link small" href="/stores">كل المتاجر</Link>
+          </div>
+          <div className="store-strip">
+            {stores.map((s) => (
+              <Link key={s.id} href={`/stores/${s.slug}`} className="store-pill">
+                <span className="brand-mark" style={{ width: 24, height: 24, borderRadius: 8, fontSize: 12 }}>م</span>
+                <b>{s.name}</b>
+                {s.rating && <span className="tiny dim">★ {s.rating}</span>}
+              </Link>
+            ))}
+            {stores.length === 0 && <span className="tiny dim">المتاجر بتتسجل دلوقتي.</span>}
+          </div>
+        </section>
+
+        <section className="sect">
+          <div className="sect-head">
+            <div className="stack" style={{ gap: 4 }}>
+              <span className="eyebrow">المول</span>
+              <h2 className="h2">اختار نوع الجهاز</h2>
+            </div>
+            <Link className="link small" href="/market">كل المعروض</Link>
+          </div>
+          <div className="cat-grid">
+            {CATEGORIES.map((c) => (
+              <Link key={c.key} href={`/market?cat=${c.key}`} className="cat-tile">
+                {c.label}
+                <span>اتفرج على المعروض</span>
+              </Link>
+            ))}
           </div>
         </section>
 
@@ -141,14 +203,14 @@ export default async function HomePage() {
           </div>
           <div className="grid g4">
             {listings.map((l) => (
-              <Link key={l.id} href="/market" className="card" style={{ padding: 0, overflow: 'hidden' }}>
+              <Link key={l.id} href={`/market/${l.id}`} className="card" style={{ padding: 0, overflow: 'hidden' }}>
                 <div className="photo photo--1x1">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={l.image_url ?? '/img/listing-phone.jpg'} alt={l.title} />
                 </div>
                 <div className="stack" style={{ gap: 4, padding: 12 }}>
                   <b className="small">{l.title}</b>
-                  <span className="small dim">{l.condition} · {l.area}</span>
+                  <span className="small dim">{l.condition}{l.store_name ? ` · ${l.store_name}` : l.area ? ` · ${l.area}` : ''}</span>
                   <b className="num">{egp(l.price)}</b>
                 </div>
               </Link>

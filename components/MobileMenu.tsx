@@ -7,11 +7,15 @@ import { createPortal } from 'react-dom';
 
 const links = [
   { href: '/', label: 'الرئيسية' },
-  { href: '/repair', label: 'اطلب صيانة' },
   { href: '/market', label: 'السوق' },
+  { href: '/stores', label: 'المتاجر' },
+  { href: '/compare', label: 'قارن جهازين' },
+  { href: '/sell', label: 'بيع جهازك' },
+  { href: '/repair', label: 'اطلب صيانة' },
   { href: '/track', label: 'تتبع طلب' },
   { href: '/pricing', label: 'الأسعار' },
   { href: '/technicians', label: 'الفنيين' },
+  { href: '/how-it-works', label: 'إزاي تستخدم الموقع' },
 ];
 
 export default function MobileMenu({ signedIn = false }: { signedIn?: boolean }) {

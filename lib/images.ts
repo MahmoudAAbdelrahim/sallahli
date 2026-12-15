@@ -13,6 +13,7 @@ export const DEFAULT_IMAGES: ImageSlotRow[] = [
   { slot: 'team_2', url: '/img/tech-2.jpg', alt: 'فني صيانة', group: 'الفريق' },
   { slot: 'team_3', url: '/img/tech-laptop.jpg', alt: 'فني صيانة لابتوب', group: 'الفريق' },
   { slot: 'cta_banner', url: '/img/workbench-tools.jpg', alt: 'أدوات صيانة على طاولة العمل', group: 'الرئيسية' },
+  { slot: 'howto_video', url: '/img/shop-interior.jpg', alt: 'مكان فيديو شرح استخدام الموقع', group: 'الشرح' },
 ];
 
 export async function getImages(): Promise<Record<string, { url: string; alt: string }>> {

@@ -14,13 +14,19 @@ export const SHOP = {
     { days: 'السبت – الخميس', time: '10 ص – 9 م' },
     { days: 'الجمعة', time: 'مقفول' },
   ],
-  legal: 'كل الأسعار بالجنيه المصري وتشمل الضريبة. الضمان 3 شهور على الإصلاح وقطع الغيار الأصلية.',
+  legal: 'الأسعار بالجنيه المصري. الضمان 3 شهور على الإصلاح وقطع الغيار.',
+  platform:
+    'صلّحلي وسيط بين العميل والمتجر: الدفع بيتم للمنصة، والمنصة بتخصم نسبتها وبتسجل الباقي للمتجر في محفظته.',
 } as const;
 
 export const FOOTER_LINKS = [
+  { href: '/market', label: 'السوق' },
+  { href: '/stores', label: 'المتاجر' },
+  { href: '/compare', label: 'قارن جهازين' },
+  { href: '/sell', label: 'بيع جهازك' },
   { href: '/repair', label: 'الخدمات' },
   { href: '/pricing', label: 'الأسعار' },
-  { href: '/market', label: 'السوق' },
   { href: '/track', label: 'تتبع الطلب' },
   { href: '/technicians', label: 'الفنيين' },
+  { href: '/how-it-works', label: 'إزاي تستخدم الموقع' },
 ] as const;
