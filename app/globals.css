@@ -474,3 +474,61 @@ main.shell { flex: 1 0 auto; }
 
 .pill-row--wrap { flex-wrap: wrap; overflow: visible; }
 .compare-table { min-width: 520px; }
+
+/* ============ home store cards ============ */
+.store-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.store-card .store-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  flex: 0 0 40px;
+  object-fit: cover;
+  background: var(--chip, #dce6f2);
+}
+.store-card .store-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.store-card .store-card-body b,
+.store-card .store-card-body span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.store-card .badge {
+  flex: 0 0 auto;
+}
+
+/* withdrawal list item: amount + status on one line, time on the next */
+.w-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.w-item:last-child { border-bottom: 0; }
+.w-item .w-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.w-item .w-top .num { white-space: nowrap; }
+.w-item .w-time { white-space: normal; }

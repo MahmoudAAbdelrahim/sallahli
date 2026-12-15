@@ -43,7 +43,7 @@ export default function AdsForm({ plans, balance }: { plans: Plan[]; balance: nu
           <div key={p.id} className="card stack" style={{ gap: 6 }}>
             <b className="small">{p.name}</b>
             <b className="num">{egp(p.price)}</b>
-            <span className="tiny dim">{p.days} يوم</span>
+            <span className="tiny dim">شهري · {p.days} يوم</span>
             {p.blurb && <span className="tiny dim">{p.blurb}</span>}
             <button
               className="btn btn--sm"

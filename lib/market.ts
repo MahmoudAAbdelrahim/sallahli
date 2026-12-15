@@ -3,8 +3,11 @@
 /** Commission the platform keeps from every sale. The merchant gets the rest. */
 export const FEE_PCT = 15;
 
-/** Highest cash withdrawal a store can request in one day (demo policy value). */
-export const WITHDRAW_DAILY_CAP = 5000;
+/** Highest cash withdrawal a store can request in one day. Demo-only number, configurable per deployment. */
+export const WITHDRAW_DAILY_CAP = Math.max(1, Number(process.env.DEMO_WITHDRAW_DAILY_CAP ?? 5000) || 5000);
+
+export const WITHDRAW_CAP_NOTE =
+  'سقف السحب اليومي ده رقم تجريبي للعرض بس، مش قاعدة نهائية، وقابل للتعديل من إعدادات المشروع.';
 
 export const CATEGORIES = [
   { key: 'phones', label: 'موبايلات' },
@@ -85,8 +88,11 @@ export const VERIFY_DEMO_NOTE =
 export const PLATFORM_ROLE =
   'صلّحلي وسيط بين العميل والمتجر: العميل بيدفع للمنصة، والمنصة بتخصم نسبتها وبتسجل الباقي للمتجر في محفظته.';
 
+/** Optional paid ads, monthly only. Prices are sample numbers for the demo. */
 export const AD_PLANS = [
-  { id: 'boost-week', name: 'إعلان أسبوع', price: 150, days: 7, blurb: 'المتجر يظهر في مقدمة السوق لمدة أسبوع.' },
-  { id: 'boost-month', name: 'إعلان شهر', price: 500, days: 30, blurb: 'ظهور في مقدمة السوق وفي قسم المتاجر لمدة شهر.' },
-  { id: 'boost-quarter', name: 'إعلان 3 شهور', price: 1200, days: 90, blurb: 'أطول مدة ظهور، مع أولوية في نتائج البحث.' },
+  { id: 'boost-month', name: 'إعلان شهري', price: 500, days: 30, blurb: 'ظهور في مقدمة السوق وفي قسم المتاجر لمدة شهر.' },
+  { id: 'boost-month-plus', name: 'إعلان شهري مميز', price: 900, days: 30, blurb: 'ظهور في المقدمة وأولوية في نتائج البحث لمدة شهر.' },
 ] as const;
+
+export const AD_PRICING_NOTE = 'الأسعار دي عيّنة للعرض بس ومش تسعير نهائي، والاشتراك شهري اختياري.';
+

@@ -17,10 +17,12 @@ await client.connect();
 const FEE_PCT = 15;
 
 const plans = [
-  ['boost-week', 'إعلان أسبوع', 150, 7, 'المتجر يظهر في مقدمة السوق لمدة أسبوع.'],
-  ['boost-month', 'إعلان شهر', 500, 30, 'ظهور في مقدمة السوق وفي قسم المتاجر لمدة شهر.'],
-  ['boost-quarter', 'إعلان 3 شهور', 1200, 90, 'أطول مدة ظهور، مع أولوية في نتائج البحث.'],
+  ['boost-month', 'إعلان شهري', 500, 30, 'ظهور في مقدمة السوق وفي قسم المتاجر لمدة شهر.'],
+  ['boost-month-plus', 'إعلان شهري مميز', 900, 30, 'ظهور في المقدمة وأولوية في نتائج البحث لمدة شهر.'],
 ];
+await client.query(
+  "delete from ad_plans where id not in ('boost-month','boost-month-plus') and id not in (select plan_id from ad_subscriptions)",
+);
 for (const [id, name, price, days, blurb] of plans) {
   await client.query(
     `insert into ad_plans (id, name, price, days, blurb) values ($1,$2,$3,$4,$5)
@@ -41,7 +43,7 @@ const stores = [
     phone: '01000000002',
     verified: true,
     owner: ownerId,
-    logo: '/img/shop.jpg',
+    logo: '/img/store-sallahli.svg',
   },
   {
     slug: 'mobile-zone',
@@ -51,7 +53,7 @@ const stores = [
     phone: null,
     verified: false,
     owner: null,
-    logo: '/img/listing-charger.jpg',
+    logo: '/img/store-mobilezone.svg',
   },
   {
     slug: 'tech-point',
@@ -61,7 +63,7 @@ const stores = [
     phone: null,
     verified: false,
     owner: null,
-    logo: '/img/listing-laptop.jpg',
+    logo: '/img/store-techpoint.svg',
   },
 ];
 
@@ -109,7 +111,7 @@ const demoListings = [
     specs: { screen: '1.4 بوصة', battery: '7 أيام', os: 'نظام تجريبي', weight: '38 جرام', warranty: 'سنة' },
   },
   {
-    title: 'سماعة بلوتوث (بيانات تجريبية)',
+    title: 'سماعة أذن (بيانات تجريبية)',
     category: 'headphones',
     group: 'accessories',
     price: 850,
@@ -125,8 +127,28 @@ const demoListings = [
     price: 4300,
     condition: 'جديد',
     store: 'tech-point',
-    image: '/img/listing-screen.jpg',
+    image: '/img/cat-screens.svg',
     specs: { screen: '24 بوصة', warranty: 'سنة' },
+  },
+  {
+    title: 'موبايل 5G (بيانات تجريبية)',
+    category: 'phones',
+    group: 'phones',
+    price: 7400,
+    condition: 'جديد',
+    store: 'mobile-zone',
+    image: '/img/listing-phone-2.jpg',
+    specs: {
+      screen: '6.5 بوصة OLED',
+      chip: 'ثماني الأنوية',
+      ram: '8 جيجا',
+      storage: '256 جيجا',
+      battery: '5000 مللي أمبير',
+      camera: '50 ميجابكسل',
+      os: 'أندرويد',
+      weight: '190 جرام',
+      warranty: 'سنة',
+    },
   },
   {
     title: 'تابلت للأطفال (بيانات تجريبية)',
@@ -145,7 +167,7 @@ const demoListings = [
     price: 9500,
     condition: 'جديد',
     store: 'tech-point',
-    image: '/img/shop-interior.jpg',
+    image: '/img/cat-appliances.svg',
     specs: { weight: '25 كجم', warranty: 'سنتين' },
   },
 ];
@@ -248,6 +270,19 @@ if (buyer2.rows[0]) {
     );
   }
 }
+
+// Fix photos on demo rows created by earlier runs so every listing shows its own kind of item.
+const imageFixes = [
+  ['غسالة أطباق صغيرة (بيانات تجريبية)', '/img/cat-appliances.svg'],
+  ['شاشة 24 بوصة (بيانات تجريبية)', '/img/cat-screens.svg'],
+  ['شاشة آيفون 13 أصلية', '/img/part-phone-screen.svg'],
+  ['شاشة لابتوب Dell 15.6', '/img/part-laptop-screen.svg'],
+  ['بطارية آيفون 12 أصلية', '/img/part-phone-battery.svg'],
+];
+for (const [title, image] of imageFixes) {
+  await client.query('update listings set image_url = $2 where title = $1', [title, image]);
+}
+await client.query("update listings set title = 'سماعة أذن (بيانات تجريبية)' where title = 'سماعة بلوتوث (بيانات تجريبية)'");
 
 const counts = await client.query(
   `select (select count(*) from stores)::int as stores,

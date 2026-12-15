@@ -7,6 +7,11 @@ import VerificationForm from '@/components/VerificationForm';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'التوثيق — صلّحلي' };
 
+const METHOD_LABEL: Record<string, string> = {
+  face: 'بطاقة + تعرف على الوجه',
+  id_selfie: 'بطاقة + سيلفي بدون تعرف على الوجه',
+};
+
 export default async function VerificationPage() {
   const user = await requireUser();
   const last = await one<{ method: string; status: string; created_at: string }>(
@@ -26,7 +31,9 @@ export default async function VerificationPage() {
           {last?.status === 'approved_demo' ? 'موثّق (تجريبي)' : 'مش موثّق'}
         </span>
         <span className="small dim">
-          {last ? `آخر محاولة ${last.method === 'face' ? 'بالوش' : 'بالبطاقة والسيلفي'} · ${when(last.created_at)}` : 'لسه محصلش توثيق.'}
+          {last
+            ? `آخر محاولة: ${METHOD_LABEL[last.method] ?? last.method} · ${when(last.created_at)}`
+            : 'لسه محصلش توثيق.'}
         </span>
       </div>
 

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { egp } from '@/lib/format';
+import { WITHDRAW_CAP_NOTE } from '@/lib/market';
 
 type Props = { balance: number; cap: number; usedToday: number };
 
@@ -95,7 +96,7 @@ export default function WalletTools({ balance, cap, usedToday }: Props) {
 
   return (
     <div className="card stack" style={{ gap: 10 }}>
-      <div className="row between">
+      <div className="row between wrap" style={{ gap: 4 }}>
         <b className="small">اطلب سحب من المحفظة</b>
         <span className="tiny dim">المتاح النهاردة {egp(remaining)}</span>
       </div>
@@ -111,6 +112,7 @@ export default function WalletTools({ balance, cap, usedToday }: Props) {
         السحب تجريبي: بنسجل العملية في المحفظة وبنديك كود تحقق، ومفيش كاش حقيقي بيتحرك. الرصيد المتاح {egp(balance)} وسقف
         اليوم {egp(cap)}.
       </span>
+      <span className="tiny dim">{WITHDRAW_CAP_NOTE}</span>
     </div>
   );
 }

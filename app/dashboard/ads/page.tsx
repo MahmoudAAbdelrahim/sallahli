@@ -1,7 +1,7 @@
 import { requireUser } from '@/lib/auth';
 import { one, q } from '@/lib/db';
 import { egp, day } from '@/lib/format';
-import { MONEY_DEMO_NOTE } from '@/lib/market';
+import { AD_PRICING_NOTE, MONEY_DEMO_NOTE } from '@/lib/market';
 import AdsForm from '@/components/AdsForm';
 
 export const dynamic = 'force-dynamic';
@@ -39,6 +39,7 @@ export default async function AdsPage() {
       </div>
 
       <div className="note small">{MONEY_DEMO_NOTE}</div>
+      <div className="note note--info small">{AD_PRICING_NOTE}</div>
 
       {store ? <AdsForm plans={plans} balance={balance} /> : <div className="empty">مفيش متجر مربوط بحسابك.</div>}
 

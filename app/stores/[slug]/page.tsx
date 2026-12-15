@@ -15,7 +15,6 @@ type StoreRow = {
   slug: string;
   about: string | null;
   area: string | null;
-  phone: string | null;
   logo_url: string | null;
   verified: boolean;
   demo: boolean;
@@ -25,7 +24,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
   const user = await getSessionUser();
   const { slug } = await params;
   const store = await one<StoreRow>(
-    'select id, name, slug, about, area, phone, logo_url, verified, demo from stores where slug = $1 limit 1',
+    'select id, name, slug, about, area, logo_url, verified, demo from stores where slug = $1 limit 1',
     [slug],
   );
   if (!store) notFound();

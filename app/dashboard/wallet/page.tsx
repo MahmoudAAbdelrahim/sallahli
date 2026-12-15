@@ -90,12 +90,14 @@ export default async function WalletPage() {
           <b className="small">طلبات السحب</b>
           {withdrawals.length === 0 && <span className="tiny dim">مفيش طلبات سحب لسه.</span>}
           {withdrawals.map((w) => (
-            <div key={w.id} className="row between small">
-              <span className="num">{egp(w.amount)}</span>
-              <span className="tiny dim">{when(w.created_at)}</span>
-              <span className={`badge ${w.status === 'completed' ? 'badge--ok' : 'badge--warn'}`}>
-                {w.status === 'completed' ? 'اتسلّم' : 'بانتظار الكود'}
-              </span>
+            <div key={w.id} className="w-item">
+              <div className="w-top">
+                <span className="num small">{egp(w.amount)}</span>
+                <span className={`badge ${w.status === 'completed' ? 'badge--ok' : 'badge--warn'}`}>
+                  {w.status === 'completed' ? 'اتسلّم' : 'بانتظار الكود'}
+                </span>
+              </div>
+              <span className="tiny dim w-time">{when(w.created_at)}</span>
             </div>
           ))}
         </div>

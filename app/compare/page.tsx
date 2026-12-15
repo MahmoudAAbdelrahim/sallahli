@@ -45,8 +45,16 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   const user = await getSessionUser();
   const sp = await searchParams;
   const options = await loadOptions();
-  const a = options.find((o) => o.key === sp.a) ?? null;
-  const b = options.find((o) => o.key === sp.b) ?? null;
+  // Default demo pair: a phone that is for sale against a catalog phone that is not,
+  // so the first view shows two comparable devices with full specs.
+  const forSalePhones = options.filter((o) => o.href && o.category === 'phones' && Object.keys(o.specs).length >= 3);
+  const notForSalePhones = options.filter((o) => !o.href && o.category === 'phones');
+  const a = options.find((o) => o.key === sp.a) ?? forSalePhones[0] ?? options[0] ?? null;
+  const b =
+    options.find((o) => o.key === sp.b) ??
+    notForSalePhones.find((o) => o.key !== a?.key) ??
+    options.find((o) => o.key !== a?.key) ??
+    null;
 
   return (
     <>
@@ -125,7 +133,8 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
 
         <div className="note note--info small" style={{ marginTop: 16 }}>
           المواصفات اللي مكتوب عليها «بيانات تجريبية» عيّنات للعرض بس. مواصفات الأجهزة الحقيقية بيدخلها المتجر من لوحة التحكم،
-          والمقارنة بتقرأها من نفس المكان.
+          والمقارنة بتقرأها من نفس المكان. المقارنة الافتراضية فوق بين جهاز معروض للبيع وجهاز في الكتالوج مش معروض، والاتنين
+          بيانات تجريبية.
         </div>
       </main>
       <Footer />

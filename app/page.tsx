@@ -22,7 +22,15 @@ type ListingRow = {
   store_name: string | null;
   store_slug: string | null;
 };
-type StoreRow = { id: string; name: string; slug: string; rating: string | null };
+type StoreRow = {
+  id: string;
+  name: string;
+  slug: string;
+  rating: string | null;
+  logo_url: string | null;
+  demo: boolean;
+  listings: number;
+};
 type TechRow = { id: string; name: string; specialty: string | null; rating: string | null; jobs_done: number };
 
 export default async function HomePage() {
@@ -42,7 +50,9 @@ export default async function HomePage() {
         order by l.featured desc, l.created_at desc limit 4`,
     );
     stores = await q<StoreRow>(
-      `select s.id, s.name, s.slug,
+      `select s.id, s.name, s.slug, s.logo_url, s.demo,
+              (select count(*) from listings l
+                where l.store_id = s.id and l.status = 'active' and l.for_sale)::int as listings,
               (select round(avg(r.rating)::numeric, 1)::text from store_reviews r where r.store_id = s.id) as rating
          from stores s order by s.verified desc, s.created_at limit 6`,
     );
@@ -78,6 +88,32 @@ export default async function HomePage() {
       <TopBar user={user} />
       <main className="shell">
         <HowToBanner />
+        <section className="sect" style={{ marginTop: 12 }}>
+          <div className="sect-head">
+            <div className="stack" style={{ gap: 4 }}>
+              <span className="eyebrow">المتاجر</span>
+              <h2 className="h2">متاجر بتبيع في صلّحلي</h2>
+            </div>
+            <Link className="link small" href="/stores">كل المتاجر</Link>
+          </div>
+          <div className="grid g3">
+            {stores.map((s) => (
+              <Link key={s.id} href={`/stores/${s.slug}`} className="store-card">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="store-mark" src={s.logo_url ?? '/img/store-sallahli.svg'} alt={s.name} />
+                <div className="store-card-body">
+                  <b className="small">{s.name}</b>
+                  <span className="tiny dim">
+                    {s.listings} جهاز معروض{s.rating ? ` · ★ ${s.rating}` : ''}
+                  </span>
+                </div>
+                {s.demo && <span className="badge badge--muted tiny">بيانات تجريبية</span>}
+              </Link>
+            ))}
+            {stores.length === 0 && <div className="empty">المتاجر بتتسجل دلوقتي.</div>}
+          </div>
+        </section>
+
         <section className="hero">
           <div className="hero-copy">
             <span className="eyebrow">أسيوط · صيانة موثقة</span>
@@ -108,26 +144,6 @@ export default async function HomePage() {
                 <div className="tiny dim">على الإصلاح والقطعة</div>
               </div>
             </div>
-          </div>
-        </section>
-
-        <section className="sect">
-          <div className="sect-head">
-            <div className="stack" style={{ gap: 4 }}>
-              <span className="eyebrow">المتاجر</span>
-              <h2 className="h2">متاجر بتبيع في صلّحلي</h2>
-            </div>
-            <Link className="link small" href="/stores">كل المتاجر</Link>
-          </div>
-          <div className="store-strip">
-            {stores.map((s) => (
-              <Link key={s.id} href={`/stores/${s.slug}`} className="store-pill">
-                <span className="brand-mark" style={{ width: 24, height: 24, borderRadius: 8, fontSize: 12 }}>م</span>
-                <b>{s.name}</b>
-                {s.rating && <span className="tiny dim">★ {s.rating}</span>}
-              </Link>
-            ))}
-            {stores.length === 0 && <span className="tiny dim">المتاجر بتتسجل دلوقتي.</span>}
           </div>
         </section>
 
