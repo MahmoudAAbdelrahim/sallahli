@@ -2,12 +2,15 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Footer from '@/components/Footer';
 import ReportButton from '@/components/ReportButton';
+import RatingBars from '@/components/RatingBars';
+import FavoriteButton from '@/components/FavoriteButton';
+import ShareSheet from '@/components/ShareSheet';
 import StartChatButton from '@/components/StartChatButton';
 import { marketOpen } from '@/lib/admin';
 import TopBar from '@/components/TopBar';
 import { getSessionUser } from '@/lib/auth';
 import { one, q } from '@/lib/db';
-import { egp } from '@/lib/format';
+import { day, egp } from '@/lib/format';
 import { MONEY_DEMO_NOTE, PLATFORM_ROLE, SPEC_FIELDS, categoryLabel, type Specs } from '@/lib/market';
 
 export const dynamic = 'force-dynamic';
@@ -62,6 +65,33 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       )
     : null;
 
+  const [productReviews, reviewDist] = await Promise.all([
+    q<{ id: string; rating: number; body: string | null; created_at: string; customer: string | null }>(
+      `select r.id, r.rating, r.body, r.created_at, u.name as customer
+         from store_reviews r
+         join purchase_orders p on p.id = r.purchase_id
+         left join users u on u.id = r.customer_id
+        where p.listing_id = $1
+        order by r.created_at desc limit 12`,
+      [row.id],
+    ),
+    q<{ rating: number; n: string }>(
+      `select r.rating, count(*)::text as n
+         from store_reviews r join purchase_orders p on p.id = r.purchase_id
+        where p.listing_id = $1 group by r.rating`,
+      [row.id],
+    ),
+  ]);
+  const reviewCounts = [1, 2, 3, 4, 5].map((star) => Number(reviewDist.find((d) => d.rating === star)?.n ?? 0));
+  const reviewTotal = reviewCounts.reduce((a, b) => a + b, 0);
+  const reviewAvg = reviewTotal
+    ? (reviewCounts.reduce((sum, n, i) => sum + n * (i + 1), 0) / reviewTotal).toFixed(1)
+    : null;
+
+  const fav = user
+    ? await one<{ id: string }>('select id from favorites where user_id = $1 and listing_id = $2 limit 1', [user.id, row.id])
+    : null;
+
   const specs = row.specs ?? {};
   const sold = row.status !== 'active';
   const chatBlocked = sold
@@ -92,7 +122,13 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           </div>
           <div className="stack" style={{ gap: 12 }}>
             <div className="stack" style={{ gap: 6 }}>
-              <span className="eyebrow">{categoryLabel(row.category)}</span>
+              <div className="row between">
+                <span className="eyebrow">{categoryLabel(row.category)}</span>
+                <span className="row" style={{ gap: 6 }}>
+                  <FavoriteButton listingId={row.id} initial={!!fav} signedIn={!!user} />
+                  <ShareSheet title={row.title} />
+                </span>
+              </div>
               <h1 className="h2">{row.title}</h1>
               <div className="row wrap" style={{ gap: 8 }}>
                 {row.condition && <span className="badge badge--muted">{row.condition}</span>}
@@ -102,7 +138,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             </div>
             <b className="num price-lg">{egp(row.price)}</b>
             {row.description && <p className="muted small">{row.description}</p>}
-            <div className="row wrap" style={{ gap: 8 }}>
+            <div className="buy-row wrap">
               {sold ? (
                 <span className="badge badge--muted">اتباع</span>
               ) : (
@@ -139,6 +175,35 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             )}
           </div>
         </div>
+
+        <section className="sect">
+          <div className="sect-head">
+            <h2 className="h2">تقييمات الجهاز</h2>
+            <span className="tiny dim">{reviewTotal} تقييم</span>
+          </div>
+          {reviewTotal > 0 ? (
+            <div className="stack" style={{ gap: 12 }}>
+              <div className="card"><RatingBars average={reviewAvg} counts={reviewCounts} total={reviewTotal} /></div>
+              <div className="list">
+                {productReviews.map((r) => (
+                  <div key={r.id} className="card review-card">
+                    <div className="review-head">
+                      <span className="review-avatar">{(r.customer ?? 'ع').slice(0, 1)}</span>
+                      <div className="grow">
+                        <b className="small">{r.customer ?? 'عميل'}</b>
+                        <span className="tiny dim">{'★'.repeat(r.rating)} · {day(r.created_at)}</span>
+                      </div>
+                      <span className="badge badge--ok">شراء موثّق</span>
+                    </div>
+                    {r.body && <span className="small muted">{r.body}</span>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="empty">لسه مفيش تقييم على الجهاز ده. التقييم بيتفتح بعد الشراء والاستلام.</div>
+          )}
+        </section>
 
         <section className="sect">
           <div className="sect-head">

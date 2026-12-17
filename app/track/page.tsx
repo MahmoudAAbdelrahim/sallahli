@@ -3,6 +3,8 @@ import Footer from '@/components/Footer';
 import StatusBadge from '@/components/StatusBadge';
 import TopBar from '@/components/TopBar';
 import TrackForm from '@/components/TrackForm';
+import { IconClock, IconPin, IconTruck } from '@/components/Icons';
+import { COURIER, ORDER_STEPS } from '@/lib/demo';
 import { getSessionUser } from '@/lib/auth';
 import { q } from '@/lib/db';
 import { STATUS_FLOW, STATUS_HINT, STATUS_LABEL, progressPercent, type OrderStatus } from '@/lib/domain';
@@ -70,6 +72,34 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
         )}
 
         {order && (
+          <>
+            <div className="card stack" style={{ gap: 8, marginTop: 14 }}>
+              <div className="row between">
+                <b className="small row" style={{ gap: 6 }}><IconTruck size={15} /> حالة الاستلام</b>
+                <span className="badge badge--muted">بيانات تجريبية</span>
+              </div>
+              <div className="tl-h">
+                {ORDER_STEPS.map((step, i) => {
+                  const currentIdx = order.status === 'delivered' ? 3 : ['ready', 'repairing', 'approved'].includes(order.status) ? 2 : 1;
+                  return (
+                    <div key={step} className={`tl-h-step${i < currentIdx ? ' tl-h-step--done' : i === currentIdx ? ' tl-h-step--now' : ''}`}>
+                      <span className="tl-h-dot" />
+                      <b>{step}</b>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="row" style={{ gap: 10 }}>
+                <span className="review-avatar"><IconTruck size={15} /></span>
+                <div className="grow stack" style={{ gap: 1 }}>
+                  <b className="small">{COURIER.name}</b>
+                  <span className="tiny dim">★ {COURIER.rating} · {COURIER.trips} رحلة · عيّنة للعرض</span>
+                </div>
+              </div>
+              <span className="tiny dim row" style={{ gap: 4 }}><IconPin size={12} /> العنوان بيظهر للمندوب بعد التأكيد</span>
+              <span className="tiny dim row" style={{ gap: 4 }}><IconClock size={12} /> المواعيد المتفق عليها من الفني</span>
+            </div>
+
           <div className="dash-grid dash-grid--2" style={{ marginTop: 18 }}>
             <div className="card stack" style={{ gap: 12 }}>
               <div className="row between">
@@ -119,6 +149,7 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
               </div>
             </div>
           </div>
+          </>
         )}
       </main>
       <Footer />

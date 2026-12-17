@@ -1,18 +1,20 @@
 import Link from 'next/link';
 import type { SessionUser } from '@/lib/auth';
 import { IconLogo, IconUser } from './Icons';
+import AppTabs from './AppTabs';
 import MobileMenu from './MobileMenu';
 import LogoutButton from './LogoutButton';
+import SettingsSheet from './SettingsSheet';
 import ThemeToggle from './ThemeToggle';
 
 const links = [
   { href: '/', label: 'الرئيسية' },
   { href: '/market', label: 'السوق' },
+  { href: '/categories', label: 'الأقسام' },
   { href: '/stores', label: 'المتاجر' },
   { href: '/repair', label: 'صيانة' },
-  { href: '/track', label: 'تتبع الطلب' },
-  { href: '/pricing', label: 'الأسعار' },
-  { href: '/how-it-works', label: 'إزاي يعمل' },
+  { href: '/track', label: 'تتبع' },
+  { href: '/support', label: 'الدعم' },
 ];
 
 export default function TopBar({ user }: { user: SessionUser | null }) {
@@ -33,6 +35,7 @@ export default function TopBar({ user }: { user: SessionUser | null }) {
             ))}
           </nav>
           <div className="tools">
+            <SettingsSheet />
             <ThemeToggle />
             <MobileMenu signedIn={!!user} />
             {user ? (
@@ -50,6 +53,7 @@ export default function TopBar({ user }: { user: SessionUser | null }) {
         </div>
       </header>
       <div className="topbar-space" aria-hidden="true" />
+      <AppTabs role={user?.role ?? 'customer'} />
     </>
   );
 }

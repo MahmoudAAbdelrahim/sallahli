@@ -37,6 +37,26 @@ export default async function VerificationPage() {
         </span>
       </div>
 
+      <div className="card stack" style={{ gap: 10 }}>
+        <b className="small">خطوات التوثيق</b>
+        <div className="tl-h">
+          <div className="tl-h-step tl-h-step--done"><span className="tl-h-dot" /><b>بياناتك</b><span>اتسجلت</span></div>
+          <div className={`tl-h-step ${last ? 'tl-h-step--done' : 'tl-h-step--now'}`}>
+            <span className="tl-h-dot" /><b>البطاقة</b><span>وضع تجريبي</span>
+          </div>
+          <div className={`tl-h-step ${last?.status === 'approved_demo' ? 'tl-h-step--done' : ''}`}>
+            <span className="tl-h-dot" /><b>تعرف على الوجه</b><span>وضع تجريبي</span>
+          </div>
+        </div>
+        <div className="ba-grid">
+          <div className="ba-empty">وش البطاقة<br />مفيش رفع ولا تخزين</div>
+          <div className="ba-empty">ظهر البطاقة<br />مفيش رفع ولا تخزين</div>
+        </div>
+        <span className="tiny dim">
+          الخانتين دول توضيح للشكل بس. النسخة التجريبية مابتفعّلش الكاميرا ومابتستقبلش أي صور مستندات.
+        </span>
+      </div>
+
       <div className="note note--info small">{VERIFY_DEMO_NOTE}</div>
 
       <VerificationForm />

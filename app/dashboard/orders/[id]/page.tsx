@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ChatPanel, { type ChatMessage } from '@/components/ChatPanel';
 import OrderActions from '@/components/OrderActions';
+import { ORDER_STEPS } from '@/lib/demo';
 import OrderPhotos from '@/components/OrderPhotos';
 import StatusBadge from '@/components/StatusBadge';
 import { requireUser } from '@/lib/auth';
@@ -101,6 +102,18 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               <div style={{ height: 8, width: `${progressPercent(order.status)}%`, background: 'var(--violet)', borderRadius: 999 }} />
             </div>
             <p className="small muted">{STATUS_HINT[order.status]}</p>
+            <div className="tl-h">
+              {ORDER_STEPS.map((step, i) => {
+                const currentIdx =
+                  order.status === 'delivered' ? 3 : ['ready', 'repairing', 'approved'].includes(order.status) ? 2 : 1;
+                return (
+                  <div key={step} className={`tl-h-step${i < currentIdx ? ' tl-h-step--done' : i === currentIdx ? ' tl-h-step--now' : ''}`}>
+                    <span className="tl-h-dot" />
+                    <b>{step}</b>
+                  </div>
+                );
+              })}
+            </div>
             <div className="kv"><span>الجهاز</span><b>{order.brand ?? ''} {order.model ?? ''} · {order.device_type}</b></div>
             <div className="kv"><span>الاستلام</span><b>{order.pickup === 'home' ? `من البيت · ${order.area ?? ''}` : order.pickup === 'center' ? 'تسليم في المركز' : 'من المكتب'}</b></div>
             {order.address && <div className="kv"><span>العنوان</span><b>{order.address}</b></div>}
@@ -121,6 +134,23 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             technicians={techs}
             technicianId={order.technician_id}
           />
+
+          <div className="card stack" style={{ gap: 8 }}>
+            <span className="card-title">الدفع</span>
+            <div className="kv"><span>سعر الإصلاح</span><b className="num">{order.final_total ? egp(order.final_total) : order.quote ? egp(order.quote) : 'بعد الفحص'}</b></div>
+            <div className="kv"><span>طريقة الدفع</span><b>{order.pickup === 'home' ? 'عند الاستلام' : 'في المركز'}</b></div>
+            <div className="kv">
+              <span>الحالة</span>
+              <b>{order.status === 'delivered' ? 'اتسلّم' : 'لسه مش مدفوع'}</b>
+            </div>
+            <span className="tiny dim">مفيش أي تحصيل فلوس حقيقي في النسخة التجريبية.</span>
+            {order.status === 'delivered' && (
+              <div className="row wrap" style={{ gap: 8 }}>
+                <Link className="btn btn--sm btn--ghost" href={`/inspection/${order.code}`}>شهادة الفحص</Link>
+                <Link className="btn btn--sm btn--ghost" href={`/rate/${order.code}`}>قيّم التجربة</Link>
+              </div>
+            )}
+          </div>
 
           <OrderPhotos orderId={order.id} photos={photos} canUpload={user.role === 'workshop'} />
         </div>

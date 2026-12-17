@@ -354,3 +354,43 @@ alter table users add column if not exists demo boolean not null default false;
 
 -- Working hours belong to each store, written by its owner. No platform-level hours.
 alter table stores add column if not exists hours text;
+
+-- preferred pickup window picked on the repair wizard (free text, demo only)
+alter table orders add column if not exists pickup_slot text;
+
+-- ===== support desk and order ratings (demo features, all rows flagged simulated) =====
+create table if not exists support_tickets (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  user_id uuid not null references users(id) on delete cascade,
+  topic text not null,
+  body text not null,
+  status text not null default 'open' check (status in ('open','answered','closed')),
+  simulated boolean not null default true,
+  created_at timestamptz not null default now()
+);
+create index if not exists support_tickets_user_idx on support_tickets(user_id, created_at desc);
+
+create table if not exists order_ratings (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid references orders(id) on delete cascade,
+  user_id uuid not null references users(id) on delete cascade,
+  courier_stars integer not null check (courier_stars between 1 and 5),
+  merchant_stars integer check (merchant_stars between 1 and 5),
+  tags text[] not null default '{}',
+  body text,
+  simulated boolean not null default true,
+  created_at timestamptz not null default now(),
+  unique (order_id, user_id)
+);
+
+-- ===== favourites (saved products), price snapshot kept at save time =====
+create table if not exists favorites (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  listing_id uuid not null references listings(id) on delete cascade,
+  price_at_add numeric(10,2) not null,
+  created_at timestamptz not null default now(),
+  unique (user_id, listing_id)
+);
+create index if not exists favorites_user_idx on favorites(user_id, created_at desc);

@@ -1,8 +1,10 @@
 import Link from 'next/link';
+import SalesChart from '@/components/SalesChart';
 import StatusBadge from '@/components/StatusBadge';
 import { requireUser } from '@/lib/auth';
 import { one, q } from '@/lib/db';
 import type { OrderStatus } from '@/lib/domain';
+import { FEE_PCT } from '@/lib/market';
 import { egp, when } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
@@ -47,6 +49,24 @@ async function StoreOwnerHome({ user }: { user: { id: string; name: string } }) 
   );
   const stats = s ?? { listings: '0', active: '0', balance: '0', sales: '0', chats: '0' };
 
+  const daily = await q<{ d: string; total: string }>(
+    `select to_char(created_at::date, 'YYYY-MM-DD') as d, coalesce(sum(amount), 0)::text as total
+       from purchase_orders
+      where store_id = $1 and created_at >= now() - interval '7 days'
+      group by 1 order by 1`,
+    [store.id],
+  ).catch(() => []);
+  const byDay = new Map(daily.map((r) => [r.d, Number(r.total)]));
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    const key = d.toISOString().slice(0, 10);
+    return {
+      label: new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'short' }).format(d),
+      value: byDay.get(key) ?? 0,
+    };
+  });
+
   return (
     <>
       <div className="dash-head">
@@ -57,11 +77,31 @@ async function StoreOwnerHome({ user }: { user: { id: string; name: string } }) 
         </p>
       </div>
 
-      <div className="grid g4" style={{ marginBottom: 14 }}>
-        <div className="stat"><b className="num">{stats.active}</b><span>جهاز معروض</span></div>
-        <div className="stat"><b className="num">{stats.listings}</b><span>كل الأجهزة</span></div>
-        <div className="stat"><b className="num">{stats.sales}</b><span>عمليات بيع</span></div>
-        <div className="stat"><b className="num">{egp(stats.balance)}</b><span>رصيد المحفظة</span></div>
+      <div className="balance-card" style={{ marginBottom: 12 }}>
+        <div className="row between">
+          <span className="bc-label">الرصيد المتاح للسحب</span>
+          <span className="bc-chip">محفظة تجريبية</span>
+        </div>
+        <div className="bc-value num">{egp(stats.balance)}</div>
+        <div className="bc-note">قيد التسوية: {stats.sales} أوردر · التحويل للمحفظة بعد التسليم</div>
+        <div className="bc-actions">
+          <Link className="bc-btn bc-btn--solid" href="/dashboard/wallet">اسحب</Link>
+          <Link className="bc-btn" href="/dashboard/revenue">كشف الحساب</Link>
+        </div>
+      </div>
+
+      <div className="stat-row" style={{ marginBottom: 12 }}>
+        <div className="stat-tile"><b className="num">{stats.sales}</b><span>أوردر</span></div>
+        <div className="stat-tile"><b className="num">{stats.active}</b><span>جهاز معروض</span></div>
+        <div className="stat-tile"><b className="num">{FEE_PCT}%</b><span>عمولة المنصة</span></div>
+      </div>
+
+      <div className="card stack" style={{ gap: 8, marginBottom: 14 }}>
+        <div className="row between">
+          <b className="small">مبيعات آخر 7 أيام</b>
+          <span className="tiny dim">{egp(week.reduce((sum, d) => sum + d.value, 0))}</span>
+        </div>
+        <SalesChart days={week} />
       </div>
 
       <div className="dash-grid dash-grid--2">

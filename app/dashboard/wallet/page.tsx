@@ -27,8 +27,25 @@ const KIND_LABEL: Record<string, string> = {
   refund: 'استرجاع',
 };
 
-export default async function WalletPage() {
+const PERIODS = [
+  { key: 'today', label: 'اليوم' },
+  { key: 'week', label: 'الأسبوع' },
+  { key: 'month', label: 'الشهر' },
+  { key: 'all', label: 'كل العمليات' },
+];
+
+export default async function WalletPage({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
   const user = await requireUser('workshop');
+  const sp = await searchParams;
+  const period = PERIODS.some((p) => p.key === sp.period) ? sp.period! : 'month';
+  const since =
+    period === 'today'
+      ? 'current_date'
+      : period === 'week'
+        ? "date_trunc('week', now())"
+        : period === 'month'
+          ? "date_trunc('month', now())"
+          : null;
   const store = await one<{ id: string; name: string; slug: string }>(
     'select id, name, slug from stores where owner_id = $1 limit 1',
     [user.id],
@@ -47,7 +64,9 @@ export default async function WalletPage() {
     one<{ balance: string }>('select balance from wallets where store_id = $1', [store.id]),
     q<Entry>(
       `select id, kind, gross, fee_pct, fee, net, note, created_at, simulated
-         from wallet_entries where store_id = $1 order by id desc limit 40`,
+         from wallet_entries
+        where store_id = $1 ${since ? `and created_at >= ${since}` : ''}
+        order by id desc limit 40`,
       [store.id],
     ),
     q<{ id: string; amount: string; status: string; created_at: string; code: string | null }>(
@@ -74,6 +93,14 @@ export default async function WalletPage() {
           <span className="small dim">{store.name}</span>
         </div>
         <Link className="link small" href={`/stores/${store.slug}`}>صفحة المتجر</Link>
+      </div>
+
+      <div className="seg" style={{ marginBottom: 12 }}>
+        {PERIODS.map((p) => (
+          <Link key={p.key} href={`/dashboard/wallet?period=${p.key}`} aria-current={period === p.key ? 'page' : undefined}>
+            {p.label}
+          </Link>
+        ))}
       </div>
 
       <div className="grid g3">
@@ -118,6 +145,7 @@ export default async function WalletPage() {
                   <th>الخصم</th>
                   <th>الصافي</th>
                   <th>التاريخ</th>
+                  <th>الحالة</th>
                 </tr>
               </thead>
               <tbody>
@@ -129,6 +157,11 @@ export default async function WalletPage() {
                     <td className="num">{Number(e.fee) ? egp(e.fee) : '—'}</td>
                     <td className="num"><b>{egp(e.net)}</b></td>
                     <td className="tiny dim">{when(e.created_at)}</td>
+                    <td>
+                      <span className={`badge ${e.simulated ? 'badge--muted' : 'badge--ok'}`}>
+                        {e.simulated ? 'تجريبي' : 'مؤكد'}
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation';
-import TabBar from '@/components/TabBar';
 import TopBar from '@/components/TopBar';
 import { requireUser } from '@/lib/auth';
 
@@ -12,7 +11,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <>
       <TopBar user={user} />
       <div className="shell dash">{children}</div>
-      <TabBar role={user.role} />
     </>
   );
 }

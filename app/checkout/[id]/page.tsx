@@ -7,7 +7,7 @@ import { marketOpen } from '@/lib/admin';
 import { getSessionUser } from '@/lib/auth';
 import { one } from '@/lib/db';
 import { egp } from '@/lib/format';
-import { FEE_PCT, MONEY_DEMO_NOTE, PLATFORM_ROLE } from '@/lib/market';
+import { FEE_PCT, MONEY_DEMO_NOTE, PLATFORM_ROLE, feeSplit } from '@/lib/market';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'إتمام الشراء — صلّحلي' };
@@ -27,6 +27,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
   if (!row) notFound();
 
   const amount = Number(row.price);
+  const split = feeSplit(amount, FEE_PCT);
 
   return (
     <>
@@ -46,6 +47,21 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
             <b className="num">{egp(amount)}</b>
           </div>
           <Link className="link small" href={`/market/${row.id}`}>رجوع</Link>
+        </div>
+
+        <div className="card stack" style={{ gap: 8, marginBottom: 14 }}>
+          <b className="small">تفصيل المبلغ</b>
+          <div className="kv"><span>سعر الجهاز</span><b className="num">{egp(amount)}</b></div>
+          <div className="kv"><span>عمولة المنصة ({FEE_PCT}%)</span><b className="num">-{egp(split.fee)}</b></div>
+          <div className="kv"><span>صافي المتجر</span><b className="num">{egp(split.net)}</b></div>
+          <hr className="hr" />
+          <b className="small">فلوسك بتمشي إزاي</b>
+          <div className="tl-h">
+            <div className="tl-h-step tl-h-step--done"><span className="tl-h-dot" /><b>تدفع للمنصة</b></div>
+            <div className="tl-h-step tl-h-step--now"><span className="tl-h-dot" /><b>المنصة تخصم نسبتها</b></div>
+            <div className="tl-h-step"><span className="tl-h-dot" /><b>الصافي لمحفظة المتجر</b></div>
+          </div>
+          <span className="tiny dim">الخطوات دي توضيح للدورة، والدفع نفسه تجريبي في النسخة دي.</span>
         </div>
 
         <CheckoutForm listingId={row.id} amount={amount} signedIn={!!user} feePct={FEE_PCT} />

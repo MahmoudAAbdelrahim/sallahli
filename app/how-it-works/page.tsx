@@ -4,6 +4,7 @@ import TopBar from '@/components/TopBar';
 import { getSessionUser } from '@/lib/auth';
 import { getImages } from '@/lib/images';
 import { MONEY_DEMO_NOTE, PLATFORM_ROLE } from '@/lib/market';
+import { FAQ, POLICY_DRAFT_NOTE } from '@/lib/demo';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'إزاي تستخدم الموقع — صلّحلي' };
@@ -40,6 +41,25 @@ export default async function HowItWorksPage() {
           ))}
         </div>
 
+        <section className="sect" style={{ paddingBottom: 0 }}>
+          <div className="sect-head">
+            <h2 className="h2">بطاقات سريعة</h2>
+          </div>
+          <div className="store-strip">
+            {[
+              { t: 'فحص قبل الشغل', b: 'سعر مبدئي على طول، والنهائي بعد الفحص وبموافقتك.' },
+              { t: 'صور قبل وبعد', b: 'الفني بيرفع صور الجهاز قبل وبعد الإصلاح على الطلب.' },
+              { t: 'ضمان مكتوب', b: '3 شهور على الإصلاح، والشهادة مرتبطة بالطلب.' },
+              { t: 'دفع على المنصة', b: 'الدفع بيمشي على المنصة، ونسبتها 15% في النموذج التجريبي.' },
+            ].map((c) => (
+              <div key={c.t} className="card stack" style={{ gap: 4, minWidth: 210 }}>
+                <b className="small">{c.t}</b>
+                <span className="tiny dim">{c.b}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section className="sect">
           <div className="sect-head">
             <div className="stack" style={{ gap: 4 }}>
@@ -63,7 +83,23 @@ export default async function HowItWorksPage() {
           </div>
         </section>
 
+        <section className="sect" style={{ paddingTop: 0 }}>
+          <div className="sect-head">
+            <h2 className="h2">أسئلة شائعة</h2>
+            <Link className="link small" href="/help">كل الأسئلة</Link>
+          </div>
+          <div className="stack" style={{ gap: 8 }}>
+            {FAQ.slice(0, 4).map((f) => (
+              <details key={f.q} className="card">
+                <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: 14 }}>{f.q}</summary>
+                <p className="small muted" style={{ marginTop: 8 }}>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
         <div className="note note--info small">{MONEY_DEMO_NOTE}</div>
+        <div className="note small" style={{ marginTop: 8 }}>{POLICY_DRAFT_NOTE}</div>
 
         <div className="row wrap" style={{ gap: 8, marginTop: 16 }}>
           <Link className="btn" href="/market">اتفرج على السوق</Link>

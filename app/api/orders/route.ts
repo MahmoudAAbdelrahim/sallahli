@@ -34,14 +34,15 @@ export async function POST(req: NextRequest) {
   const model = text(body.model, 0, 40);
   const notes = text(body.notes, 0, 600);
   const address = pickup === 'home' ? text(body.address, 0, 160) : null;
+  const slot = text(body.slot, 0, 40);
 
   const workshop = await one<{ id: string }>('select id from workshops order by created_at limit 1');
   const code = orderCode();
 
   const order = await one<{ id: string }>(
-    `insert into orders (code, customer_id, workshop_id, device_type, brand, model, fault, notes, pickup, area, address, status)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'new') returning id`,
-    [code, user.id, workshop?.id ?? null, deviceType, brand, model, fault, notes, pickup, area, address],
+    `insert into orders (code, customer_id, workshop_id, device_type, brand, model, fault, notes, pickup, area, address, pickup_slot, status)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'new') returning id`,
+    [code, user.id, workshop?.id ?? null, deviceType, brand, model, fault, notes, pickup, area, address, slot],
   );
   if (!order) return NextResponse.json({ error: 'مش قادرين نسجّل الطلب' }, { status: 500 });
 
